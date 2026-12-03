@@ -1,0 +1,331 @@
+[
+  {
+    "slug": "mlsys-2026-proceedings-catalog-135-papers",
+    "title": "MLSys 2026 Proceedings \u2014 Complete 135-Paper Catalog",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026",
+    "file": "raw-material/extracted/mlsys-2026-proceedings-catalog-135-papers.md",
+    "pages": 1,
+    "chars": 27563,
+    "sha256": "3971d611f88be752d865f31a40696744c3088e501584dbb9ed82f2097eb01607"
+  },
+  {
+    "slug": "profinfer-an-ebpf-based-fine-grained-llm-inference-profiler",
+    "title": "ProfInfer: An eBPF-based Fine-Grained LLM Inference Profiler",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/03dbc11a22e79cd38bea53cf518c2371-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/03dbc11a22e79cd38bea53cf518c2371-Abstract-Conference.html",
+    "file": "raw-material/extracted/profinfer-an-ebpf-based-fine-grained-llm-inference-profiler.txt",
+    "pages": 14,
+    "chars": 65444,
+    "sha256": "e4ce7840b41c60c4e001b3c50ca598be038a3673540bd764cb45454978e64fdd"
+  },
+  {
+    "slug": "specdiff-2-scaling-diffusion-drafter-alignment-for-faster-specul",
+    "title": "SpecDiff-2: Scaling Diffusion Drafter Alignment For Faster Speculative Decoding",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/041dad5ed2191b44ba3ed0e00cdc3187-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/041dad5ed2191b44ba3ed0e00cdc3187-Abstract-Conference.html",
+    "file": "raw-material/extracted/specdiff-2-scaling-diffusion-drafter-alignment-for-faster-specul.txt",
+    "pages": 20,
+    "chars": 82692,
+    "sha256": "030cdad668256e5db9898f3de16f1828de3ab44546d1515bdb542e7ccdbb0dde"
+  },
+  {
+    "slug": "superinfer-slo-aware-rotary-scheduling-and-memory-management-for",
+    "title": "SuperInfer: SLO-Aware Rotary Scheduling and Memory Management for LLM Inference on Superchips",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/07fd64f9316f40193c6a4d87d8afa011-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/07fd64f9316f40193c6a4d87d8afa011-Abstract-Conference.html",
+    "file": "raw-material/extracted/superinfer-slo-aware-rotary-scheduling-and-memory-management-for.txt",
+    "pages": 19,
+    "chars": 86408,
+    "sha256": "e4908fc3ad86b3f8aede0e5823e4fe56b643d0f55da0d71de9408c5b0f4f5c86"
+  },
+  {
+    "slug": "accelopt-a-self-improving-llm-agentic-system-for-ai-accelerator-",
+    "title": "AccelOpt: A Self-Improving LLM Agentic System for AI Accelerator Kernel Optimization",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/0f8426558905746fc38da5e335700aec-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/0f8426558905746fc38da5e335700aec-Abstract-Conference.html",
+    "file": "raw-material/extracted/accelopt-a-self-improving-llm-agentic-system-for-ai-accelerator-.txt",
+    "pages": 28,
+    "chars": 97864,
+    "sha256": "20f86ed998d8a34a9c4d0f74d39660fecacb33792d8ae61343d2ada7dae1c8c1"
+  },
+  {
+    "slug": "tidar-think-in-diffusion-talk-in-autoregression",
+    "title": "TiDAR: Think in Diffusion, Talk in Autoregression",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/1367d856028f65a9555b0274db09e608-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/1367d856028f65a9555b0274db09e608-Abstract-Conference.html",
+    "file": "raw-material/extracted/tidar-think-in-diffusion-talk-in-autoregression.txt",
+    "pages": 15,
+    "chars": 66813,
+    "sha256": "3c5ced22f3ebbc22ade9245976680cda86e6020165e46824f7a94f2383c83e31"
+  },
+  {
+    "slug": "catwild-compiler-autotuning-for-tpu-workloads-in-the-wild",
+    "title": "CATWILD: Compiler Autotuning for TPU workloads in the Wild",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/2093ed77c549eda95bd6f7212b735b43-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/2093ed77c549eda95bd6f7212b735b43-Abstract-Conference.html",
+    "file": "raw-material/extracted/catwild-compiler-autotuning-for-tpu-workloads-in-the-wild.txt",
+    "pages": 18,
+    "chars": 85205,
+    "sha256": "6e01e7dcdd16da1c97d8e73086dc05b9d6f5625872ca02524472494b1aba3033"
+  },
+  {
+    "slug": "xprof-an-open-scalable-and-extensible-profiling-system-for-the-m",
+    "title": "XProf: An Open, Scalable, and Extensible Profiling System for the Modern ML Stack",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/280776fda5970060e6a5efcfd43e5d2d-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/280776fda5970060e6a5efcfd43e5d2d-Abstract-Conference.html",
+    "file": "raw-material/extracted/xprof-an-open-scalable-and-extensible-profiling-system-for-the-m.txt",
+    "pages": 19,
+    "chars": 86397,
+    "sha256": "b793ab86c2195ef06acb993b0084029012d3fc681d064f48ca1109bffbd0fa2a"
+  },
+  {
+    "slug": "breaking-the-ice-analyzing-cold-start-latency-in-vllm",
+    "title": "Breaking the Ice: Analyzing Cold Start Latency in vLLM",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/29416b66c2149872b9d1415a3fd2c5e0-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/29416b66c2149872b9d1415a3fd2c5e0-Abstract-Conference.html",
+    "file": "raw-material/extracted/breaking-the-ice-analyzing-cold-start-latency-in-vllm.txt",
+    "pages": 19,
+    "chars": 80903,
+    "sha256": "a945bcd6ef77c6224cc69d2e34380ab20428a658bc62b745dca3cc45c26fcada"
+  },
+  {
+    "slug": "flashinfer-bench-building-the-virtuous-cycle-for-ai-driven-llm-s",
+    "title": "FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/37e44c4b5321605735be9761f9b758fc-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/37e44c4b5321605735be9761f9b758fc-Abstract-Conference.html",
+    "file": "raw-material/extracted/flashinfer-bench-building-the-virtuous-cycle-for-ai-driven-llm-s.txt",
+    "pages": 49,
+    "chars": 129768,
+    "sha256": "b17de3186343104d9ed3c4afeff4dc76d740bdf21cb46082c8ef2f4dc511c805"
+  },
+  {
+    "slug": "craft-fine-grained-cost-aware-expert-replication-for-efficient-m",
+    "title": "CRAFT: Fine-Grained Cost-Aware Expert Replication For Efficient Mixture-of-Experts Serving",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/3a7f9e485845dac27423375c934cb4db-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/3a7f9e485845dac27423375c934cb4db-Abstract-Conference.html",
+    "file": "raw-material/extracted/craft-fine-grained-cost-aware-expert-replication-for-efficient-m.txt",
+    "pages": 12,
+    "chars": 57164,
+    "sha256": "73f6a9d83d546de4c54892e481c5fbcb22ad18be5527b27c6db2a26dec287765"
+  },
+  {
+    "slug": "demystifying-the-mixture-of-experts-serving-tax",
+    "title": "Demystifying the Mixture of Experts Serving Tax",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/42a452cbafa9dd64e9ba4aa95cc1ef21-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/42a452cbafa9dd64e9ba4aa95cc1ef21-Abstract-Conference.html",
+    "file": "raw-material/extracted/demystifying-the-mixture-of-experts-serving-tax.txt",
+    "pages": 14,
+    "chars": 66888,
+    "sha256": "bcc3cf1a36cb16f7f4c4410109781a087247f413187f2d98dd048adaf037c718"
+  },
+  {
+    "slug": "skipkv-selective-skipping-of-kv-generation-and-storage-for-effic",
+    "title": "SkipKV: Selective Skipping of KV Generation and Storage for Efficient Inference with Large Reasoning Models",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/45c1f6a8cbf2da59ebf2c802b4f742cd-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/45c1f6a8cbf2da59ebf2c802b4f742cd-Abstract-Conference.html",
+    "file": "raw-material/extracted/skipkv-selective-skipping-of-kv-generation-and-storage-for-effic.txt",
+    "pages": 19,
+    "chars": 81441,
+    "sha256": "c78af8de14358773d1d514ecb0bef06b5389d09a651fae78950e0273073c6249"
+  },
+  {
+    "slug": "wave-a-symbolic-python-dsl-and-compiler-for-high-performance-mac",
+    "title": "Wave: A Symbolic Python DSL And Compiler for High-Performance Machine Learning",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/48c34730ff9a8574481a00ce8cb5e2cb-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/48c34730ff9a8574481a00ce8cb5e2cb-Abstract-Conference.html",
+    "file": "raw-material/extracted/wave-a-symbolic-python-dsl-and-compiler-for-high-performance-mac.txt",
+    "pages": 14,
+    "chars": 63546,
+    "sha256": "da02fa37f7300777b8feb216220ea6903f33f2466810ab9964f4d6915329803f"
+  },
+  {
+    "slug": "raidserve-high-performance-resilient-serving",
+    "title": "RaidServe: High-performance Resilient Serving",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/507b4aacefe5325908e24f042617b741-Abstract-Conference.html",
+    "file": "raw-material/extracted/raidserve-high-performance-resilient-serving.txt",
+    "pages": 15,
+    "chars": 67046,
+    "sha256": "59727876d67801efc470d66dcec7fe4901d1db3f10e2351831e3407268e2361f"
+  },
+  {
+    "slug": "event-tensor-a-unified-abstraction-for-compiling-dynamic-megaker",
+    "title": "Event Tensor: A Unified Abstraction for Compiling Dynamic Megakernel",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/53d3f45797970d323bd8a0d379c525aa-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/53d3f45797970d323bd8a0d379c525aa-Abstract-Conference.html",
+    "file": "raw-material/extracted/event-tensor-a-unified-abstraction-for-compiling-dynamic-megaker.txt",
+    "pages": 17,
+    "chars": 77770,
+    "sha256": "d1e92e08f26e010a1370032ddd52fc7fdc56800cafc88ae5653a818ce7aa5a8e"
+  },
+  {
+    "slug": "speculative-decoding-performance-or-illusion",
+    "title": "Speculative Decoding: Performance or Illusion?",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/554e056fe2b6d9fd27ffcd3367ae1267-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/554e056fe2b6d9fd27ffcd3367ae1267-Abstract-Conference.html",
+    "file": "raw-material/extracted/speculative-decoding-performance-or-illusion.txt",
+    "pages": 23,
+    "chars": 98461,
+    "sha256": "636b05f7ab7407fca5129b27428e1e6781392fd922c7267ae62f7b9c672be57d"
+  },
+  {
+    "slug": "search-your-block-floating-point-scales",
+    "title": "Search Your Block Floating Point Scales!",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/633b0e871a48d542280c3ad03928e60d-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/633b0e871a48d542280c3ad03928e60d-Abstract-Conference.html",
+    "file": "raw-material/extracted/search-your-block-floating-point-scales.txt",
+    "pages": 16,
+    "chars": 64039,
+    "sha256": "768acd1e8a942b16692cf54bbd68340601d0991a704d4d6404a6b2be52e50f8b"
+  },
+  {
+    "slug": "accelerating-large-scale-reasoning-model-inference-with-sparse-s",
+    "title": "Accelerating Large-Scale Reasoning Model Inference with Sparse Self-Speculative Decoding",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/66a026c0d17040889b50f0dfa650e5e0-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/66a026c0d17040889b50f0dfa650e5e0-Abstract-Conference.html",
+    "file": "raw-material/extracted/accelerating-large-scale-reasoning-model-inference-with-sparse-s.txt",
+    "pages": 15,
+    "chars": 69009,
+    "sha256": "c84565acfc7ebfb9cea7ac02146f86fb37d09319f8cd26b7147d596ba51c130e"
+  },
+  {
+    "slug": "tokenweave-efficient-compute-communication-overlap-for-distribut",
+    "title": "TokenWeave: Efficient Compute-Communication Overlap for Distributed LLM Inference",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/73ba81c7b25134a559c8a9c39ec1a4c3-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/73ba81c7b25134a559c8a9c39ec1a4c3-Abstract-Conference.html",
+    "file": "raw-material/extracted/tokenweave-efficient-compute-communication-overlap-for-distribut.txt",
+    "pages": 21,
+    "chars": 92547,
+    "sha256": "45356a3cd6d85eabdd70e4b1828a95f36bcb02725052e9bdf9a1a2fc7eab674c"
+  },
+  {
+    "slug": "agentic-operator-generation-for-ml-asics",
+    "title": "Agentic Operator Generation for ML ASICs",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/8c54e9bfed4119c873f575d1d1e2f0a0-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/8c54e9bfed4119c873f575d1d1e2f0a0-Abstract-Conference.html",
+    "file": "raw-material/extracted/agentic-operator-generation-for-ml-asics.txt",
+    "pages": 12,
+    "chars": 55434,
+    "sha256": "1f6edce5a8fbd128c00b714d44a85e7ef0f17ba6d0984280a0e122adf1753a3b"
+  },
+  {
+    "slug": "ship-sram-based-huge-inference-pipelines-for-fast-llm-serving",
+    "title": "SHIP: SRAM-Based Huge Inference Pipelines for Fast LLM Serving",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/9c20f16b05f5e5e70fa07e2a4364b80e-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/9c20f16b05f5e5e70fa07e2a4364b80e-Abstract-Conference.html",
+    "file": "raw-material/extracted/ship-sram-based-huge-inference-pipelines-for-fast-llm-serving.txt",
+    "pages": 16,
+    "chars": 90340,
+    "sha256": "d597f7662176c95f65d2d8bb65bbc653fc525ae8fe3ffe6e9dd1dba6c7d593ab"
+  },
+  {
+    "slug": "fp8-flow-moe-a-casting-free-fp8-recipe-without-double-quantizati",
+    "title": "FP8-Flow-MoE: A Casting-Free FP8 Recipe without Double Quantization Error",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/9cb295d4dce6db99f01e0dd512e46ba0-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/9cb295d4dce6db99f01e0dd512e46ba0-Abstract-Conference.html",
+    "file": "raw-material/extracted/fp8-flow-moe-a-casting-free-fp8-recipe-without-double-quantizati.txt",
+    "pages": 13,
+    "chars": 56552,
+    "sha256": "6b925458ca7272a308bfad1f66130e594efb5ef059a1537f5135410db4b0b8b6"
+  },
+  {
+    "slug": "flashattention-4-algorithm-and-kernel-pipelining-co-design-for-a",
+    "title": "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/ae8b0b5838ba510daff1198474e7b984-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/ae8b0b5838ba510daff1198474e7b984-Abstract-Conference.html",
+    "file": "raw-material/extracted/flashattention-4-algorithm-and-kernel-pipelining-co-design-for-a.txt",
+    "pages": 15,
+    "chars": 60088,
+    "sha256": "69fdfd2cff18258d88c797f9e97d9f57e76f2cefe4d33c477a54625ed0077015"
+  },
+  {
+    "slug": "hipkittens-fast-and-furious-amd-kernels",
+    "title": "HipKittens: Fast and Furious AMD Kernels",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/bc75fa9843a7905bbed9d83895a88f7f-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/bc75fa9843a7905bbed9d83895a88f7f-Abstract-Conference.html",
+    "file": "raw-material/extracted/hipkittens-fast-and-furious-amd-kernels.txt",
+    "pages": 13,
+    "chars": 53907,
+    "sha256": "d1e95bfeaa85546db6efd53c69e3988933ae4b800ba72cac03a2e37b745578b7"
+  },
+  {
+    "slug": "blasst-dynamic-blocked-attention-sparsity-via-softmax-thresholdi",
+    "title": "BLASST: Dynamic BLocked Attention Sparsity via Softmax Thresholding",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/c6ee784cbe46d854843e4c883a3321ef-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/c6ee784cbe46d854843e4c883a3321ef-Abstract-Conference.html",
+    "file": "raw-material/extracted/blasst-dynamic-blocked-attention-sparsity-via-softmax-thresholdi.txt",
+    "pages": 17,
+    "chars": 75305,
+    "sha256": "b1af664303df9ffe103db3c651c0beeb3157e74c5dac8588e045496a9ad548e1"
+  },
+  {
+    "slug": "beyond-the-buzz-a-pragmatic-take-on-inference-disaggregation",
+    "title": "Beyond the Buzz: A Pragmatic Take on Inference Disaggregation",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/d49cee5f3a79d97d719df255689d83d7-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/d49cee5f3a79d97d719df255689d83d7-Abstract-Conference.html",
+    "file": "raw-material/extracted/beyond-the-buzz-a-pragmatic-take-on-inference-disaggregation.txt",
+    "pages": 15,
+    "chars": 64313,
+    "sha256": "a2ac788f2597be7e5973b3e016853b2354fbbe950ad18fd25e2a2bc94dfc1965"
+  },
+  {
+    "slug": "hawkeye-reproducing-gpu-level-non-determinism",
+    "title": "Hawkeye: Reproducing GPU-Level Non-Determinism",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/e217c271a57c365a246b0ad39e668ba8-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/e217c271a57c365a246b0ad39e668ba8-Abstract-Conference.html",
+    "file": "raw-material/extracted/hawkeye-reproducing-gpu-level-non-determinism.txt",
+    "pages": 13,
+    "chars": 55482,
+    "sha256": "a9ebd0fe3164d06ccd8dbb4c2559dda56c85dadf8b69c952d332ad1924c6fd5f"
+  },
+  {
+    "slug": "kitty-accurate-and-efficient-2-bit-kv-cache-quantization-with-dy",
+    "title": "Kitty: Accurate and Efficient 2-bit KV Cache Quantization with Dynamic Channel-wise Precision Boost",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/e4d8d1b5120be349d3fff8878650cf45-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/e4d8d1b5120be349d3fff8878650cf45-Abstract-Conference.html",
+    "file": "raw-material/extracted/kitty-accurate-and-efficient-2-bit-kv-cache-quantization-with-dy.txt",
+    "pages": 15,
+    "chars": 67828,
+    "sha256": "84e6e15d08746cff80eb232518d68129427cbd7e7ae0d4413652c572bf139b8a"
+  },
+  {
+    "slug": "triinfer-hybrid-epd-disaggregation-for-efficient-multimodal-larg",
+    "title": "TriInfer: Hybrid EPD Disaggregation for Efficient Multimodal Large Language Model Inference",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/f068c65585985c25c17f221390774ec7-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/f068c65585985c25c17f221390774ec7-Abstract-Conference.html",
+    "file": "raw-material/extracted/triinfer-hybrid-epd-disaggregation-for-efficient-multimodal-larg.txt",
+    "pages": 15,
+    "chars": 67131,
+    "sha256": "0028c8d4be8078cdc45a957037ece7663bcc8b11f58733354488ba5059e63be4"
+  },
+  {
+    "slug": "dataflow-is-all-you-need",
+    "title": "Dataflow Is All You Need",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/f502981cbe221d857ad409450a7917c3-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/f502981cbe221d857ad409450a7917c3-Abstract-Conference.html",
+    "file": "raw-material/extracted/dataflow-is-all-you-need.txt",
+    "pages": 15,
+    "chars": 62763,
+    "sha256": "56a68775a946b1e8e6515a93a04518a5ff659378370bdf0193589c7223975342"
+  },
+  {
+    "slug": "machine-learning-fleet-efficiency-improving-tpu-systems-at-scale",
+    "title": "Machine Learning Fleet Efficiency: Improving TPU Systems at Scale with ML Productivity Goodput",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/fbe2b2f74a2ece8070d8fb073717bda6-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/fbe2b2f74a2ece8070d8fb073717bda6-Abstract-Conference.html",
+    "file": "raw-material/extracted/machine-learning-fleet-efficiency-improving-tpu-systems-at-scale.txt",
+    "pages": 13,
+    "chars": 59192,
+    "sha256": "7a60f46b29cd39a05653d9018920afab7d71215e340fe3b8784f1d81776fdb3d"
+  },
+  {
+    "slug": "parallelkittens-systematic-and-practical-simplification-of-multi",
+    "title": "ParallelKittens: Systematic and Practical Simplification of Multi-GPU AI Kernels",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/ff997469ac66cf893c4183efeb22212a-Paper-Conference.pdf",
+    "abstract_url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/ff997469ac66cf893c4183efeb22212a-Abstract-Conference.html",
+    "file": "raw-material/extracted/parallelkittens-systematic-and-practical-simplification-of-multi.txt",
+    "pages": 14,
+    "chars": 57579,
+    "sha256": "23623a1f540f3c1ff8237dc3732b5f5a010a6218a754eb00168d39f046048939"
+  }
+]

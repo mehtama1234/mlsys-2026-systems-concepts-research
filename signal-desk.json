@@ -1,0 +1,30 @@
+{
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "source_type": "conference",
+  "drive_subfolder": "mlsys-2026-systems-concepts-research",
+  "watch_urls": [
+    "https://proceedings.mlsys.org/paper_files/paper/2026"
+  ],
+  "include_roots": [
+    "analysis",
+    "raw-material",
+    "research",
+    "intake"
+  ],
+  "ignore_dirs": [
+    ".git",
+    ".github",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "mml",
+    "tools",
+    "labs",
+    "data",
+    "site",
+    "kit",
+    ".pytest_cache"
+  ],
+  "wave_size": 4
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "file": "raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md",
+    "title": "NVIDIA Blackwell Asymmetric Scaling, TMEM, NVFP4 & FlashAttention-4 (2025\u20132026)",
+    "url": "https://tridao.me/blog/2026/flash4/",
+    "date": "2025\u20132026",
+    "lens": "Industrial Lab / Hardware Architecture",
+    "chars": 1985,
+    "sha256": "2d9d235c6f94e92907ddcbcb6f424d79f01c25e77224f20af4adfbed652d76a5"
+  },
+  {
+    "file": "raw-material/frontier-sources/thunderkittens-hipkittens-parallelkittens-ecosystem.md",
+    "title": "ThunderKittens 2.0, HipKittens & ParallelKittens Cross-Vendor Multi-GPU Kernels (2025\u20132026)",
+    "url": "https://github.com/HazyResearch/ThunderKittens",
+    "date": "2025\u20132026",
+    "lens": "Academia / Open-Source Systems",
+    "chars": 1577,
+    "sha256": "fdba001e424b59856d328b0af1587ca22d77183306249dac75118893f9484c99"
+  },
+  {
+    "file": "raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md",
+    "title": "Agentic GPU Kernel Optimization & The Benchmark-to-Production Gap (KernelBench, FastKernels, FlashInfer-Bench)",
+    "url": "https://arxiv.org/html/2605.23215",
+    "date": "2025\u20132026",
+    "lens": "Academia & Industry Critique",
+    "chars": 1438,
+    "sha256": "c270022d8990d194cf7f5129a06eb87f04d9f3b2bad04af53bc13da97714837e"
+  },
+  {
+    "file": "raw-material/frontier-sources/deepseek-v3-sglang-vllm-wide-ep-and-mtp.md",
+    "title": "DeepSeek-V3 / SGLang / vLLM Wide-EP MoE Serving, PD Disaggregation & MTP Speculation (2025\u20132026)",
+    "url": "https://arxiv.org/pdf/2412.19437",
+    "date": "2025\u20132026",
+    "lens": "Industrial Lab & Production Serving",
+    "chars": 1674,
+    "sha256": "57731a68ba9c3ee5ab24826be82c6f23d020030d6ed6f6cc0314a203e12b5559"
+  },
+  {
+    "file": "raw-material/frontier-sources/pd-disaggregation-vs-multiplexing-reality.md",
+    "title": "Prefill-Decode Disaggregation vs Dynamic Role Switching & PD-Multiplexing (2025\u20132026)",
+    "url": "https://arxiv.org/html/2504.14489v3",
+    "date": "2025\u20132026",
+    "lens": "Industry Production Reality",
+    "chars": 1232,
+    "sha256": "623253871cd9b84d917e0792e7ee08435ec94a225fdc72cbb725d4ce87bed7ca"
+  },
+  {
+    "file": "raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md",
+    "title": "GPU Non-Determinism, Floating-Point Non-Associativity & Batch-Invariant Inference (2025\u20132026)",
+    "url": "https://nacicankaya.substack.com/p/catching-misreporting-about-ml-hardware",
+    "date": "2025\u20132026",
+    "lens": "Academia & Production Reliability",
+    "chars": 1343,
+    "sha256": "8d5bf46ce0ab11a634f44cf41556475c8325e3747ff463df3aed45a08fdcadcb"
+  }
+]

@@ -1,0 +1,1574 @@
+# Dataflow Is All You Need
+URL: https://proceedings.mlsys.org/paper_files/paper/2026/file/f502981cbe221d857ad409450a7917c3-Paper-Conference.pdf
+Abstract URL: https://proceedings.mlsys.org/paper_files/paper/2026/hash/f502981cbe221d857ad409450a7917c3-Abstract-Conference.html
+Pages: 15
+
+--- PAGE 1 ---
+DATAFLOW IS ALL YOU NEED
+Darshan Gandhi 1 Pushkar Nandkar 1 David Koeplinger 1 Nasim Farahini 1 Romy Tsoupidi 1 Samuel Rydh 1
+Matheen Musaddiq 1 Tuowen Zhao 1 Reid Goodbar 1 Nathan Sheeley 1 Leon Zhang 1 Matthew Shaffer 1
+John Long 1 Han Wang 1 Angela Wang 1 Arjun Sabnis 1 Joshua Brot 1 Yun Du 1 Hakan Zeffer 1
+Mingran Wang 1 Raghu Prabhakar 1
+ABSTRACT
+The autoregressive decode phase of token generation is often a major performance bottleneck in modern AI
+workflows due to its memory-bandwidth-bound characteristics, which are amplified by powerful open-source
+models with large context windows and techniques such as chain-of-thought reasoning. Popular GPU architectures
+extract as little as 21% of the available memory bandwidth from loading weights and KV caches, as the scope
+of asynchronous execution is limited by CPU scheduling overheads, kernel synchronization overheads, and
+inadequate compute-communication overlap. While prior work attempts to address these overheads with kernel
+fusion and asynchronous execution on GPUs, they mostly focus on a single GPU and do not generalize across
+different model architectures. We argue that to truly mitigate these overheads, Dataflow Is All You Need. In
+this paper, we chronicle a co-design approach to achieve peak decoding performance on a dataflow architecture
+– the SambaNova SN40 Reconfigurable Dataflow Unit (RDU), substantiated by three key dataflow enabled
+optimizations – KernelLooping, BatchStreaming, and ScheduleOffloading – that generalize to models that
+are small, large, dense, MoEs, or hybrids, and that use different attention mechanisms. Collectively, these
+optimizations deliver more than 75% of the theoretical peak roofline performance for a wide range of popular
+open-source models and demonstrate a speedup of more than 6× when using popular speculative decoding
+techniques. Finally, we show that speculative decoding is 1.7× faster on 16 SN40 chips than on a DGX H100
+despite both systems having comparable HBM bandwidth. The techniques described in this paper and the models
+used in the evaluation are deployed in a production AI inference cloud at cloud.sambanova.ai.
+1 INTRODUCTION
+Powerful open-source foundational models have trans-
+formed the landscape of AI research and adoption. Mod-
+els like Llama (Dubey et al., 2024), Mistral (Jiang et al.,
+2024a), Qwen (Yang et al., 2024; Team, 2024), and
+DeepSeek (DeepSeek-AI, 2024) are trained on trillions of
+tokens – almost all recorded textual data – on large GPU
+clusters, thus encapsulating a lot of knowledge within model
+parameters. Furthermore, these model architectures sup-
+port large context windows of up to 128K tokens. Large
+context windows enable AI applications to embed a lot of
+information into a prompt – like documents, source code,
+conversation history – to elicit a precise response from the
+model. Consequently, the AI community has made rapid
+1SambaNova. Correspondence to: Raghu Prabhakar
+<raghu.prabhakar@sambanovasystems.com>.
+Proceedings of the 9 th MLSys Conference (Industry Track), Belle-
+vue, WA, USA, 2026. Copyright 2026 by the author(s).
+advances in harnessing the value of test-time or inference-
+time computation. The thesis behind this idea is simple:
+models can produce more accurate responses by increasing
+the amount of compute performed during inference on the
+same model (OpenAI, 2024; Beeching et al.; Brown et al.,
+2024), and this approach is more scalable than training-time
+scaling (Snell et al., 2024).
+Token generation consists of two distinct phases: the prefill
+phase – generating the first token – and the decode phase
+– producing the subsequent tokens. The prefill phase is
+compute-bound because of high operational intensity. The
+prefill phase computes the KV cache (Pope et al., 2022) that
+is later used during decode. The decode phase is memory-
+bound because of low operational intensity. The Time-Per-
+Output-Token (TPOT) during decode is hence bound by the
+speed of reading weights and KV-cache values from High
+Bandwidth Memory (HBM) on GPUs. Reasoning models
+such as DeepSeek-R1 (DeepSeek-AI et al., 2025) vastly
+increase the ratio of output tokens generated per input token
+
+--- PAGE 2 ---
+Dataflow Is All You Need
+265 293
+584
+205
+1140
+2xH100 4xH100 DGX
+H100
+SN40-8 SN40-16
+(a) Draft-model (Llama 3.1 8B at BS=1) decoding
+speed in tokens/second.
+12.6 
+(28%)
+33 
+(72%)
+ 6.7(43%)
+9 (57%)
+Milliseconds/step
+ (lower is better)
+DGX H100 SN40-16
+Target Model (70B) Draft Model
+(b) Time-per-step (milliseconds) breakdown with
+speculative decoding
+Figure 1. Performance comparisons between H100 and SN40 for
+the Llama3.1 8B-Draft model alone (1a) and the 70B-Target model
+with speculative decoding with the 8B draft producing 9 tokens
+per step (1b). H100 executes small models inefficiently, lowering
+the overall speedup from speculative decoding.
+to almost 10:1 (Son) as they produce several intermediate
+tokens. In addition, context caching techniques (Google;
+OpenAI; Claude) lower the time to the first token and fur-
+ther shift the focus from prefill to decode. Consequently,
+achieving peak decode throughput is crucial to enable the
+next wave of AI applications and increase PerfTCO for AI
+cloud providers.
+Figure 1 compares token generation speeds for Llama3.1 8B
+and 70B. Data were obtained from public benchmarks (Ar-
+tificial Analysis) and verified locally using TensorRT-
+LLM (NVIDIA, d). Figure 1a shows that the performance
+of small models scales poorly on GPUs. A 4× increase
+in GPUs leads to a small (1.42×) improvement in speed.
+Specifically, a speed of 300 tokens/s on 8xH100 uses only
+21% of the total HBM bandwidth (24 TB/s) to load weights
+and KV caches.
+Figure 2 provides a time breakdown to explain GPU over-
+heads. Forced synchronization overheads at kernel bound-
+aries and inadequate compute-communication overlap are
+the primary reasons for GPU inefficiencies. Prior work on
+Mixture-of-Experts (MoEs) has similarly shown that about
+68% of the time is spent on non-overlapped collective com-
+4462.4
+3353.6
+2863.5
+4xH100 DGX H1002xH100
+Time per Output Token (us) 
+(Lower is better)
+(a) DGX H100 raw TPOT breakdown.
+28%24%20%
+13% 19%
+10%
+11%
+7%
+10%
+12%
+56%
+43%
+31%
+8%
+8%
+4xH100 DGX H1002xH100
+(b) DGX H100 TPOT breakdown by percentage.
+Figure 2. Time-per-Output-Token (TPOT) breakdown for
+Llama3.1-8B on 2, 4, and 8 H100s. GEMMs scale better than
+other operators. Allreduce scales poorly and is not overlapped
+with compute.
+munications like AllToAll and AllGather, while the GPU
+remains idle (Jiang et al., 2024b).
+To mitigate these overheads, the community has recently
+proposed megakernels (Spector et al., 2025a;b; Wu et al.,
+2025; Aimuyo et al., 2025). In short, megakernels fuse
+large portions of the model into a kernel to mitigate kernel
+overhead. However, megakernels do not fully eliminate
+HBM accesses in the middle of the kernel. Furthermore,
+current megakernel approaches focus on single GPUs which
+do not emphasize overlapping collective communications
+with compute (Spector et al., 2025a; Wu et al., 2025). Fi-
+nally, prior works that try to overlap communication with
+compute (DeepSeek; Zhao et al., 2025; Shulai Zhang &
+Liu, 2025; Aimuyo et al., 2025) using tools like NVSH-
+MEM (nvs) still incur extra HBM traffic, as GPU-to-GPU
+communication occurs only via global (HBM) memory. For
+bandwidth-sensitive applications such as decode, this makes
+it harder to achieve peak performance.
+Furthermore, these overheads reduce the gains from Spec-
+ulative Decoding (SD), a common decode optimization to
+speed up a model with a smaller draft model (Leviathan
+et al., 2023; Chen et al., 2023; Miao et al., 2024; Liu et al.,
+
+--- PAGE 3 ---
+Dataflow Is All You Need
+2024; vLLM Team; NVIDIA, e). Figure 1b shows that
+GPUs spend 72% of the time per step in the draft model
+when an 8B draft model is used to accelerate a 70B target
+model. Note that Figure 1 does not account for the CPU
+scheduling overhead between the draft and the target, which
+will further lower the performance on GPUs.
+In this paper, we describe how dataflow naturally miti-
+gates these overheads with aggressive kernel fusion and
+asynchronous execution across several chips, on the Sam-
+baNova SN40 Reconfigurable Dataflow Unit (RDU). The
+SN40 RDU executes large subgraphs of operations asyn-
+chronously on one or more chips without accessing HBM
+in between. This execution model enables one to aggres-
+sively fuse large modules – such as the entire decoder layer
+– into a single kernel. Furthermore, operations are executed
+when their data is available. Consequently, computation,
+memory access, and communication are all asynchronous
+and overlapped by construction. Communication between
+chips happens in a fine-grain way directly between on-chip
+memories, bypassing HBM and RDMA engines entirely.
+We introduce three optimizations that are enabled by
+dataflow on the SN40 RDU: KernelLooping, BatchStream-
+ing, and ScheduleOffloading. KernelLooping is a compiler
+optimization that rewrites groups of repeated kernel calls
+into a single kernel call with a pipelined outer loop. Kernel
+looping has two key benefits: (i) it eliminates synchroniza-
+tion between calls to the same kernel, and (ii) it overlaps
+the compute and communication across kernels. Even with
+KernelLooping, batching introduces additional unwanted
+synchronization overheads at layer boundaries and at the
+host. We mitigate this with BatchStreaming and Sched-
+uleOffloading. BatchStreaming is a compiler optimization
+in which samples in a batch overlap execution between de-
+coder layers to avoid synchronization. ScheduleOffloading
+eliminates host overhead by offloading the kernel execution
+schedule for speculative decoding entirely to SN40. Sched-
+uleOffloading works with MOEs, while techniques such as
+CUDA Graphs (NVIDIA, a) are incompatible with MoE’s
+dynamic expert routing patterns (Aimuyo et al., 2025).
+We empirically show that the techniques presented in this pa-
+per generalize over a wide variety of models: size (small and
+large), architecture (dense, MoE, alternating dense-sparse
+layers), and attention mechanisms (GQA, MLA, alternating
+sparse and full attention). We evaluate this extensively over
+several popular open source models over various batch sizes
+and context lengths. We further show that the proposed tech-
+niques can extract more value from speculative decoding
+over state-of-the-art systems.
+The key contributions of this paper are listed below.
+1. We quantify and describe GPU inefficiencies due
+to kernel synchronizations and lack of compute-
+communication overlap.
+2. We describe three key optimizations enabled by
+dataflow: KernelLooping, BatchStreaming, and Sched-
+uleOffloading to eliminate various system overheads in
+Section 4.
+3. We perform a comprehensive evaluation of the pro-
+posed techniques using SN40 in Section 5.2. We in-
+dividually quantify the benefits of the proposed opti-
+mizations. We demonstrate overall speedups of more
+than 6× over the target model.
+4. We study speculative decoding in detail: we quantify
+the acceptance rates with various models, datasets, and
+speculation window sizes in Section 2.
+5. We show that speculative decoding using SN40,
+achieves 75% of the maximum roofline performance
+and outperforms speculative decoding on DGX-H100
+by 1.7×.
+The techniques described in this paper have been deployed
+in a commercial AI inference cloud.
+2 SPECULATIVE DECODING
+This section reports the empirically measured acceptance
+rates with speculative decoding on various combinations of
+draft/target models and benchmarks. We then introduce a
+performance model that will be used in subsequent sections.
+2.1 Acceptance Rates
+We first define a few terms that will be used in the rest of
+the section.
+• A ‘step’ in speculative decoding corresponds to a set
+of draft model runs, followed by one target model run.
+One step can produce one (from the target) or more
+tokens (if some draft tokens are accepted).
+• Speculation window, or ’k’: Number of draft tokens
+generated per step. The value ’k’ also corresponds to
+the number of draft-model runs per step.
+• Acceptance rate, or ’AR’: The fraction of draft tokens
+accepted by the target model in each step. If the draft
+produces ’k’ tokens and the target model accepts ’a’
+draft tokens, the acceptance rate is defined as (a +
+1)/(k + 1).
+Table 1 shows the acceptance rates for three dimensions: the
+combination of the draft and the target model, the size of
+the speculation window, and three popular benchmarks: Al-
+pacaEval, HumanEval, and GSM8K. AlpacaEval (Li et al.,
+
+--- PAGE 4 ---
+Dataflow Is All You Need
+Table 1. Acceptance rates for various draft/target models, specula-
+tion window sizes, and benchmarks AlpacaEval (Li et al., 2023),
+HumanEval (Chen et al., 2021), and GSM8K (Cobbe et al., 2021).
+Target Model/
+Draft Model
+Window
+Size (k)
+Alpaca
+Eval
+Human
+Eval GSM8K
+Llama 3.1 70B / 1B 5 0.63 0.88 0.77 9 0.47 0.80 0.65
+Llama 3.1 70B / 8B 5 0.72 0.95 0.83 9 0.58 0.90 0.71
+Qwen 2.5 72B / 1.5B 5 0.50 0.87 0.82 9 0.33 0.78 0.71
+Llama 3.1 405B / 3B 5 0.65 0.87 0.82 9 0.48 0.78 0.70
+Llama 3.1 405B / 8B 5 0.72 0.93 0.82 9 0.55 0.88 0.72
+2023) is a general benchmark with a wide variety of prompts
+on various topics. HumanEval (Chen et al., 2021) is a bench-
+mark that focuses on coding-related prompts and responses.
+GSM8K (Cobbe et al., 2021) is a math and reasoning bench-
+mark. The table shows that speculative decoding performs
+better on the coding tasks in HumanEval than on the broader
+AlpacaEval benchmark. Furthermore, we note that with
+larger k, the acceptance rate drops by different amounts,
+based on the benchmark and the draft model. Consequently,
+choosing a larger k can lead to higher performance, but also
+to higher variability in the observed performance to the user.
+2.2 Roofline Model
+The number of draft tokens k and the acceptance rate AR
+are key factors in the performance of speculative decoding,
+as outlined in the previous section. We introduce the follow-
+ing simple equations for latency (1), throughput (2) and a
+simple roofline performance model during memory-bound
+execution(3). Equation 3 is later used in section 5.5.
+latency = (draf t latency ∗ k + target latency) AR ∗ (k + 1) (1)
+throughput = 1 latency (2)
+P erfRL = samples ∗ HBM bw (weights size + KV cache ∗ samples)
+W here,
+RL = Roof line,
+KV cache = KV cache per sample.
+(3)
+Core
+Core
+TLN
+Core
+Core
+TLN
+Die-to-die
+DDR
+DDR
+DDR
+HBM
+HBM
+DDR
+1.5 TB 
+SRAM
+520 MB 
+>100 TBps
+HBM
+64 GB 
+HBM
+HBM
+DDR
+DDR
+DDR
+P2P PCIE Host Interface
+AGCU PCU PMUSwitch
+100 
+GBps
+1.6 
+TBps
+Figure 3. SN40 Architecture. Packaged as a two-die socket in 5FF
+TSMC process. Each die features 2 dense compute Cores, 2 HBM
+modules, and 3 DDR channels. Cores are interconnected via the
+Top Level Network (TLN) and can communicate with other SN40s
+using peer-to-peer (P2P) interfaces. Each Core is comprised of
+PCUs and PMUs connected in a mesh network, RDN, enabling
+seamless data exchange.
+3 SN40 SYSTEM OVERVIEW
+This section describes SN40 (Prabhakar et al., 2024; Prab-
+hakar, 2024), a commercial dataflow AI accelerator built
+to accelerate modern AI training and inference. Figure 3
+shows a high-level diagram of SN40 with four SN40 cores
+connected to DDR, HBM, Peer-to-Peer (P2P) links, and
+the host. One socket delivers 638 TFLOPs of peak BF16
+compute TFLOPs, and 520 MB of on-chip SRAM. Each
+socket also interfaces with 64 GB of HBM memory pro-
+viding 1.6 TB/s of peak bandwidth, and 1.5 TB of DDR
+memory providing over 100 GB/s of peak bandwidth. The
+Top-Level Network (TLN) connects cores to IO blocks.
+Figure 3 further shows the key components of a single SN40
+core. Each socket consists of 1040 Pattern Compute Units
+(PCUs) and 1040 Pattern Memory Units (PMUs). PCUs
+provide systolic and streaming compute capabilities. When
+configured as a systolic array, it accelerates matrix multipli-
+cations. Inputs to the systolic array are streamed left-to-right
+and top-to-bottom, and results are drained left-to-right into
+output FIFOs. Matrix multiplications can be further paral-
+lelized across multiple PCUs. Each PMU provides 512 KB
+of program-managed on-chip memory along with dedicated
+hardware for tensor transformations and address computa-
+tions to aid efficient operator fusion. PMUs are used to
+store on-chip tensors such as input, parameters, metadata,
+and intermediate results. PCUs and PMUs exchange pack-
+ets of data through a programmable Reconfigurable Device
+Network (RDN). Address Generation and Coalescing Units
+(AGCUs) act as bridges for the SN40 core to access local
+device memory (HBM, DDR), host memory, remote SN40
+device memory, and remote SN40 cores. AGCUs implement
+
+--- PAGE 5 ---
+Dataflow Is All You Need
+Embedding Decoder 0 Decoder 1 Decoder 2 Decoder 31 Classifier Sampling
+RMS
+Norm
+Q GEMM
+K GEMM
+V GEMM
+Wq
+Wk
+Wv
+QK
+matmul
+transpose
+Scale
+Maskfill Softmax PV matmul O GEMM RMS Norm Gate GEMM
+Up
+GEMM
+SilU Mul Down GEMM Add
+Wo
+Wgate
+Wup
+Wdown
+xd-1
+xd
+All
+Reduce
+All
+Reduce
+…
+K1 K2 K3 K4 K5 K6 K7 K8 K9 K10
+K0
+Embedding K(Looped Kernel) Classifier Sampling
+(a) Llama3.1-8B with 32 decoder layers, and the operators within one decoder layer. Labels K1 – K10 (green) are kernel
+calls on the DGX H100, obtained by profiling TensorRT-LLM (NVIDIA, d) with the NVIDIA Nsight profiler (NVIDIA, c).
+Label K0 (orange) corresponds to one kernel call on SN40 for the entire decoder layer. Collective communication operations
+like allreduce do not execute asynchronously with other operators on the DGX H100. On SN40, allreduce is pipelined and
+overlapped with other operators.
+// DGX H100 Kernel Call Schedule
+x_in = embedding()
+for decoder in range(0, 32):
+  tmp_k1 = K1(x_in);    tmp_k2 = K2(tmp_k1);
+  tmp_k3 = K3(tmp_k2.q, tmp_k2.k, tmp_k2.v);
+  tmp_k4 = K4(tmp_k3);  tmp_k5 = K5(tmp_k4);
+  tmp_k6 = K6(tmp_k5);  tmp_k7 = K7(tmp_k6);
+  tmp_k8 = K8(tmp_k7.gate, tmp_k7.up);
+  tmp_k9 = K9(tmp_k5, tmp_k8);
+  x_out  = K10(tmp_k9); x_in   = x_out;
+cls_out = classifier(x_in);
+out     = sampling(cls_out)
+// SN40-16 Kernel Call 
+Schedule
+x_in = embedding()
+for decoder in range(0, 32):
+  x_out = K0(x_in);
+  x_in  = x_out;
+cls_out = classifier(x_in)
+out     = sampling(cls_out)
+// SN40-16 + Kernel looping
+// Kernel Call Schedule
+x_in    = embedding()
+x_out   = all_decoders_nosync(x_in);
+cls_out = classifier(x_in);
+out     = sampling(cls_out);
+(b) Pseudocode showing kernel call schedule to generate one output token on (i) DGX H100 with TensorRT-LLM (NVIDIA,
+d), (ii) SN40-16 with layer fusion, and (iii) KernelLooping. With KernelLooping, only 4 kernel calls are needed per output
+token on SN40.
+Figure 4. Kernel transformation opportunity enabled by SN40 over DGX H100.
+a lightweight peer-to-peer (P2P) communication protocol
+to directly stream data between SN40 cores on different
+sockets without involving DDR or HBM. The P2P protocol
+provides primitives to build asynchronous collective com-
+munication primitives between multiple SN40 cores, such
+as AllReduce without involving HBM. A hardware graph
+orchestration mechanism in the AGCU enables executing
+kernel launches without host involvement.
+The compiler translates a model into a series of kernels (a
+fused subgraph of operations) and schedules (a specification
+of kernel invocation order) and assembles them into a single
+Processor Execution Format (PEF) file.
+4 OPTIMIZATIONS
+In this section, we describe the three optimizations used to
+accelerate speculative decoding on SN40.
+4.1 Kernel Looping
+To illustrate inefficiencies resulting from synchronization
+during the token generation phase on DGX H100 (dgx)
+and SN40-16, we use a tensor parallel (TP) implemen-
+tation of Llama3.1-8B, a common choice for the draft
+model, as a driving example. As depicted in Figure 4a,
+execution of the 8B model consists of four major types of
+blocks: one Embedding layer, 32 Decoder layers, one
+Classifier layer, and Sampling. On both platforms,
+a ”kernel” of work is dispatched to the accelerator to execute
+one or more (fused) PyTorch operators. Each kernel bound-
+ary acts as a forced synchronization barrier. In H100, a
+decoder is broken up and executed as 10 kernel calls labeled
+K1 - K10 (in green) in Figure 4a. In contrast, SN40-16
+executes all operators in the decoder layer as a single kernel,
+labeled K0 (in orange) in Figure 4a. The kernel breakdown
+for H100 is obtained using TensorRT-LLM (NVIDIA, d) to
+run Llama3.1-8B and by extracting kernel call information
+using the NVIDIA Nsight Systems profiler (NVIDIA, c).
+The decoder-level fusion on SN40-16 has been described in
+prior literature (Prabhakar, 2024). Communication opera-
+tors introduced by the TP mapping, such as allreduce, are
+performed using the NVIDIA Collective Communications
+Library (NVIDIA, b) on H100, while SN40 implements the
+operators using the chip-to-chip peer-to-peer protocol.
+KernelLooping exploits the general structure of modern
+day LLMs which exhibit repetitive encoder/decoder blocks
+with same set of mathematics operations, but operating
+on different data. After the proposed transformation, the
+model mapping absorbs the data dependencies between loop
+iterations, resulting in a single kernel call for the decoder
+portion of the model. Figure 4b describes the impact of
+KernelLooping with pseudocode. With looping, Llama 8B
+
+--- PAGE 6 ---
+Dataflow Is All You Need
+Down GEMM
+…
+H
+B
+M Wdown
+…
+Add
+AllReduce
++
+Down GEMM
+…
+H
+B
+M
+Wdown
+…
+Add
++
+AGCU PCU PMU
+R
+D
+U
+0
+R
+D
+U
+1
+Figure 5. A subset of operations from Figure 4a K8 - K10: Down GEMM, Add, and AllReduce. On the RDU, AllReduce executes
+asynchronously with GEMM and Add. Data is streamed between RDUs directly to on-chip PMUs, without involving HBM.
+SN40 needs just one kernel call for all 32 decoders, as shown
+by Figure 4b(iii). In contrast, the H100 requires 320 calls.
+Figure 5 shows a zoomed-in view of a subset of operations
+in the decoder. On SN40, PCUs and PMUs asynchronously
+execute GEMM, Add, and Allreduce. PMUs and AGCUs
+stream data between RDUs without involving HBM, which
+frees up HBM bandwidth to load weights and KV caches.
+4.1.1 Implementation Details
+KernelLooping is implemented with a combination of user
+directives and a compiler optimization pass. User directives
+in modeling code (easily implementable using decorators in
+python) identify the scope of operations (for instance, one
+decoder) to be fused into one kernel. This creates a call
+schedule where the same kernel is called repeatedly, albeit
+with different input/output tensors. The compiler recognizes
+a sequence of such repeated calls (say, N) and rewrites the
+kernel to have an outer loop of size N.
+The KernelLooping pass is composed of two primary phases:
+Pattern Matching and Transformation. Pattern Matching
+isolates a compatible contiguous list of kernel calls using a
+dataflow analysis pass, ensuring user directed kernel param-
+eters follow a strict pattern of usage across repeated calls.
+For example, in the case of chained decoders, the chained
+output tensor of a previous kernel call must only be used
+by the next decoder’s kernel call, and the output parameter
+must be consistently used by the same input parameter for
+the pair to be eligible for on-chip buffering.
+Following matching, the Transformation phase constructs a
+unified kernel that replaces the identified sequence with a
+single looped invocation. This phase applies a series of trans-
+formation rules, including: (i) concatenation and reshaping
+of kernel inputs, (ii) introduction of an outer loop iterator
+and its propagation throughout the kernel body, and (iii)
+allocation of intermediate buffers with appropriate place-
+ment across the memory hierarchy (e.g., SRAM, HBM, or
+DRAM), based on performance and capacity considerations.
+Figure 6 shows the result of the compiler pass on chained
+matrix-multiplication operations (with tiling size of T)
+where the output activation of the previous matrix-multiply
+operation serves as the input activation of the next matrix-
+multiply. Weight tensors are independent of each other. The
+transformation introduces on-chip memory buf 0 to host
+the chained intermediate result. This buffer is reread while
+the next iteration is being produced, so it will be double
+buffered. Additionally, since all intermediate results are
+live, the write to output z occurs at the end of every out-
+ermost iteration rather than at the end of the entire kernel.
+As independent parameters, the weights are simply grouped
+together and iterated using the iterator n.
+4.1.2 Dataflow Hardware Impact
+Synchronous architectures (e.g. SIMT) approximate asyn-
+chrony in software, but use expensive synchronization mech-
+anisms to coordinate execution. For example, megaker-
+nels (Spector et al., 2025a;b) use counter-based dependency
+tracking via global memory. Synchronization through high-
+latency memory accesses introduces substantial overheads;
+reported costs exceed 200 µs, accounting for over 20%
+of the latency budget in sub-millisecond inference. Fur-
+thermore, this overhead grows with device count, and also
+adds to memory traffic in addition to the movement of ac-
+tivations. In comparison, native dataflow support in SN40
+supports asynchrony via lightweight control handshake sig-
+nals, reducing the latency to nanoseconds and overheads to
+zero, as the handshake is often pipelined with computation.
+Consequently, maximum overlap of memory, compute, and
+communication is achieved.
+In KernelLooping, the key insight is to keep the data flowing:
+between RDUs, between memory and RDU, and between
+units within the RDU. Intermediate results between units
+in the RDU are streamed from producers to consumers.
+Some tensors need to be partially materialized and double
+buffered when tensors need to be transposed or reread after
+reductions. The on-chip interconnect and memory system
+
+--- PAGE 7 ---
+Dataflow Is All You Need
+Original Program Transformed Program
+kernel_d(w[MxM], x[MxN], z[MxN])
+for (t = 0; t < M; t += T)
+z[t::t+T] = w[t::t+T] * x
+program example_d()
+w0[MxM], w1[MxM], w2[MxM]
+x[MxN], y[MxN], z[MxN], r[MxN]
+call0 = kernel_d(w0, x, y)
+call1 = kernel_d(w1, y, z)
+call2 = kernel_d(w2, z, r)
+kernel_d(w[3xMxM], x[MxN], z[3xMxN])
+@onchip buf0[MxN] = x
+@onchip buf1[MxN]
+for(n = 0; n < 3; ++n)
+for (t = 0; t < M; t += T)
+buf1[t::t+T] = w[n][t::t+T] * buf0
+buf0 = buf1
+z[n] = buf1
+program example_d()
+w0[MxM], w1[MxM], w2[MxN]
+x[MxN], y[MxN], z[MxN], r[MxN]
+kernel_d({w0, w1, w2}, x, {y, z, r})
+Figure 6. Example of the kernel looping optimization using chained matrix multiplication operations with a tiling size of T. The left
+column shows a subset of the original program. The right column shows the corresponding transformed subset.
+facilitates this form of execution with much higher capacity
+and bandwidth compared to GPUs.
+Additionally, KernelLooping pipelines the execution of mul-
+tiple instances of the original kernel as distinct loop itera-
+tions. This eliminates any dead time between kernels and
+always keeps the memory system busy. The performance
+of most models during decode is bandwidth bound, and is
+sensitive to the number of independent channels available
+when accessing the intermediate activations, weights, and
+KV cache.
+The SN40’s hardware support for asynchronous dataflow
+execution and peer-to-peer communication allows its com-
+piler to include a generic KernelLooping pass. This pass
+is both applicable across workloads, from HPC kernels to
+repetitive structures of almost all modern AI models. The
+pass is also scalable from a single device to multi-device
+configurations.
+4.2 Batch Streaming
+KernelLooping effectively removes kernel calls. However,
+batching introduces an artificial synchronization boundary
+at the end of the decoder, where all samples executing the
+previous decoder finish before any sample begins the next
+decoder. This artificial synchronization leads to the pipeline
+warm-up cost being taken once for every decoder layer. The
+performance impact is more pronounced on smaller draft
+models with a big scale-up domain, where the time spent on
+each decoder layer is only a few microseconds.
+BatchStreaming mitigates this overhead by introducing a
+non-blocking communication channel between decoder lay-
+ers so that samples can flow through decoder layers asyn-
+chronously. Such a non-blocking channel fits naturally into
+Time
+Op0Sample 0 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 1 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 2 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 3 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 0 Loop1 Op1 … OpN-2 OpN-1
+Op0Sample 1 Loop1 Op1 … OpN-2
+Op0Sample 2 Loop1 Op1 …
+Op0Sample 3 Loop1 Op1(a) Without Batch Streaming
+Op0Sample 0 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 1 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 2 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 3 Loop0 Op1 … OpN-2 OpN-1
+Op0Sample 0 Loop1 Op1 … OpN-2 OpN-1
+Op0Sample 1 Loop1 Op1 … OpN-2 OpN-1
+Op0Sample 2 Loop1 Op1 … OpN-2 OpN-1
+Op0Sample 3 Loop1 Op1 … OpN-2 OpN-1(b) With Batch Streaming
+Time
+SamplesSamples
+Figure 7. The effect of BatchStreaming. We can see that without
+BatchStreaming (a) all the samples of the batch need to finish
+processing before we start the next layer. On the other hand, with
+BatchStreaming (b) we see that Sample 0 begins processing much
+earlier and all the stages of the pipeline are occupied.
+the dataflow paradigm that maps on to SN40’s on-chip re-
+sources.
+The gain in performance from BatchStreaming optimization
+is primarily due to initiation of the processing of the first
+batch element of the next loop as soon as the result of the
+last stage of the pipeline for the corresponding sample is
+available. As a result, while the last stage of the pipeline is
+still processing the second (and later) samples of the batch,
+the first stage of the pipeline has started working on the
+previous result of the first sample from the current batch.
+This eliminates any dead time and keeps every stage of the
+pipeline busy during steady-state execution. This is illus-
+trated in Figure 7. Section 5.3 quantifies the performance
+
+--- PAGE 8 ---
+Dataflow Is All You Need
+Re
+S
+PMU PCU
+S
+PCU
+S
+NORM
+  (S1)
+S
+S S
+S
+S
+S
+S
+PMU PCU
+S
+PCU
+S
+S
+S
+Reads from 
+Loop Buffer
+AllReduce:1 Sample (S0, 
+S1..) at a time
+S3
+S4
+S3
+SN-1
+Loop Buffer Capacity: 
+N samples
+…
+S0
+S2
+S1
+Rest of 
+Decoder
+Writes into 
+Loop Buffer
+S0
+S2
+PCU
+W
+R
+R
+D
+Pred
+SX Buffer contents are processed
+Figure 8. BatchStreaming on SN40. LoopBuffer implements dis-
+tributed write, read, and predication logic across PMUs, used to
+hold the output of a looped decoder block.
+benefit of BatchStreaming on various draft models.
+4.2.1 Implementation Details
+Figure 8 illustrates the BatchStreaming execution flow in
+SN40. Cross-decoder operations are pipelined via a logical
+buffer, LoopBuffer, which has a holding capacity for all
+samples in a batch. LoopBuffer is held on-chip by compos-
+ing multiple PMUs as a larger virtual scratchpad memory.
+LoopBuffer receives writes at appropriate logical offsets
+(data flow denoted by the red path) as soon as a decoder
+completes processing a sample, and performs asynchronous
+reads (data flow denoted by the blue path) when the sub-
+sequent decoder can accept new inputs, while enforcing
+read-after-write dependencies. All data movement and ex-
+ecution is driven solely by the availability of data at the
+inputs in each unit. In other words, there is no global syn-
+chronization across decoder layers. By decoupling decoder
+boundaries, LoopBuffer enables the next decoder to begin
+execution without waiting for all samples to complete the
+previous stage.
+4.2.2 Dataflow Hardware Impact
+In a native dataflow execution model, independent sam-
+ples within a batch are pipelined over distributed compute,
+memory, and communication resources. The cost of an asyn-
+chronous control handshake is negligible and overlapped
+with compute. This lightweight control handshake between
+producers and consumers is the key building block that
+enables BatchStreaming. In contrast, GPU producers and
+consumers need to synchronize via the memory system,
+which incurs significantly higher overheads, and is harder
+to overlap with useful work.
+4.3 Schedule Offloading
+The decode schedule compiled into the PEF is capable of
+generating one token at a time. At runtime, to generate
+multiple tokens, the application needs to run the same de-
+code schedule until the end of sequence token is generated,
+iteratively feeding the output of each schedule run on to
+the next. This means that the control is transferred back to
+SN40
+PEF
+Decode
+K0 K1 K2 Kn-1* * *
+K0 K1 Kn-1* * *K2
+Application 
+Token
+Generate 
+1 token
+Y
+Run Decode Schedule
+Inputs
+SN40
+PEF
+Decode
+K0 K1 K2 Kn-1* * *
+K20 K21 K2n-1* * *
+Application 
+M Tokens
+Generate M 
+Tokens
+Schedule
+Run M Unrolled Decode Schedules
+Inputs
+K10 K1n-1* * * KM0 KMn-1* * *
+Start Decode End DecodeEnd of Seq?
+- - -
+N
+Y
+N
+Schedule
+CPU CPU
+Figure 9. Left : Decode Loop with host intervention : Iterative exe-
+cution of N kernels (K0 to Kn−1) on SN40, with control returning
+to the host after each token generation. Right : With ScheduleOf-
+floading, SN40 generates M tokens without host intervention.
+the host after each token is generated. This is undesirable
+because host intervention negates the advantage gained by
+the dataflow architecture. The logical path forward is to
+feed the output of one decode schedule to the next and form
+a chain of schedules that runs in a hardware orchestrated
+mode. It is noteworthy that the how many such schedules
+need to be chained is an execution time decision, controlled
+by upstream application.
+4.3.1 Implementation Details
+The SN40 runtime supports dynamic concatenation of ex-
+ecution schedules, referred to as ScheduleOffloading. As
+described earlier, a schedule within a PEF consists of an
+ordered sequence of kernel invocations, where each kernel
+is associated with a bitfile and may be invoked multiple
+times with different inputs. The runtime parses the schedule
+and stitches the kernel bitfile loads to enable fully hardware-
+orchestrated execution. Leveraging this mechanism, the
+runtime can concatenate multiple schedules as requested by
+the application, which is aware of available schedules in the
+PEF and may offload the same schedule repeatedly.
+For correct composition, outputs of one schedule must
+match the inputs of the next. The runtime ensures compat-
+ibility by validating types and sizes and patching memory
+addresses, enabling seamless hardware orchestration. This
+reduces host intervention and improves token generation
+throughput.
+ScheduleOffloading on SN40 allows the application to con-
+trol the number of tokens generated per schedule. As shown
+in Figure 9, host involvement decreases as the schedule is
+unrolled multiple times. The unrolling factor (M ) is deter-
+mined heuristically based on the speculation window (k)
+and I/O characteristics, and, in practice, remains bounded
+by k. For speculative decoding, draft and target models can
+be configured independently, enabling applications to tune
+token iteration (k) for improved acceptance rates.
+
+--- PAGE 9 ---
+Dataflow Is All You Need
+Table 2. Model configurations evaluated in this paper. GPT-OSS
+(OpenAI, 2025), DeepSeek R1(DeepSeek-AI, 2025), Llama (lla)
+(Dubey et al., 2024), Mixtral (Jiang et al., 2024a), and Qwen (Team,
+2024). Each model is evaluated under several batch sizes.
+Model
+Family
+Version /
+Precision
+Context
+Lengths
+Configurations
+GPT OSS 120B, FP8 8K, 64K decode, target
+DeepSeek R1 671B, FP8 8K decode, target
+Llama
+4 17B128E,
+FP8
+8K, 32K decode, target
+3.2 1B, BF16 4K, 32K decode, draft
+3.2 3B, BF16 4K decode, draft
+3.1 8B, BF16 4K, 8K, 16K,
+32K
+decode, draft
+3.3 70B, BF16 4K, 8K, 32K decode, target
+3.1 405B, BF16 4K decode, target
+Mixtral 8x7B, BF16 4K decode, target
+Qwen 2.5 0.5B, BF16 4K decode, draft 2.5 72B, BF16 4K decode, target
+4.3.2 Dataflow Hardware Impact
+CUDA Graphs (NVIDIA, a) similarly reduce CPU overhead
+by capturing and replaying kernel execution sequences via
+a single CudaGraphLaunch. However, as noted in (Aimuyo
+et al., 2025), they are less effective for dynamic workloads
+(e.g., expert routing in MoE models). Likewise, heuristic
+and runtime-dependent choices, such as schedule unrolling
+in speculative decoding, are not fully compatible with static
+graph creation and execution model. Nonetheless, such
+graph-based approaches may be partially applicable under
+constrained dynamic conditions or extended with additional
+engineering support.
+5 EVALUATION
+In this section, we quantify the decode speed of several
+models on SN40. We first quantify each optimization in-
+dividually. We then quantify the impact of combining all
+optimizations against SN40’s roofline and GPU.
+5.1 Experimental Setup
+Table 2 summarizes the workload configurations used to
+quantify the impact of our optimizations on the decode
+performance on SN40. Table 3 describes the hardware
+platform under evaluation, including the number of sock-
+ets, their compute TFLOPS, and the memory bandwidth.
+As this paper focuses on the decode stage of inference,
+all evaluations in this section measure and report decode
+throughput as the primary metric. The throughput num-
+ber is obtained by measuring the time per output token
+(TPOT) in steady state on all platforms. DGX H100 perfor-
+Table 3. TFLOPs and HBM bandwidths of the hardware configu-
+rations being evaluated.
+Platform Number of Sockets Total BF16 TFLOPS Total HBM Bandwidth
+DGX H100 (h10) 8 8,000 24.0 TB/s
+SN40-16 16 10,208 25.6 TB/s
+mance numbers are obtained by executing the models using
+TensorRT-LLM (NVIDIA, d) and using the included bench-
+marking scripts that measure steady-state token generation
+throughput. SN40 performance numbers are obtained by
+measuring and averaging the tokens/second on 10 prompts
+that generate a range of output tokens (< 100 to > 1000
+output tokens).
+5.2 Kernel Looping
+Figure 10 shows the speedups obtained on SN40-16 with
+KernelLooping enabled, over a baseline without KernelLoop-
+ing. The optimization speeds up on a wide variety of model
+architectures, parameter sizes, batch sizes, and sequence
+lengths, with a geomean speedup of 1.6×. We highlight
+that kernel looping is not limited only to smaller models.
+Figure 10 shows that larger models such as Qwen2.5-72B
+observe speedups close to 2× even at large batch sizes, high-
+lighting the non-trivial impact of synchronization overheads
+on decode performance without KernelLooping. Figure 11
+illustrates the benefits of kernel looping with an HBM band-
+width utilization trace obtained from a single socket of a
+SN40-16 system running Llama3.1-8B. KernelLooping (or-
+ange) sustains a much higher HBM bandwidth utilization
+compared to baseline (blue), which shows periodic drops in
+HBM bandwidth due to synchronization overheads. Con-
+sequently, KernelLooping enables us to run many more
+decoder layers during a fixed time window.
+5.3 Batch Streaming
+Figure 12 shows the speedup achieved when running the
+Llama 1B, 3B, and 8B models for batch sizes of 2, 4, 8, and
+16. For a batch size of 1, BatchStreaming has no effect and
+is therefore omitted from the figure.
+The effectiveness of BatchStreaming optmization improves
+for all evaluated models when the batch size is increased
+from 2 to 4 and from 4 to 8. The reason is that the extra
+samples hide more of the per-layer warm-up cost. When the
+batch size is increased to 16, we still see a healthy speedup
+for all models. However, the speedup for the 1B and 3B
+models with a batch size of 16 is a bit lower than when run
+with a batch size of 8. This is because most of the benefits
+of the optimization are already harvested at a batch size of
+8 and that the per-layer warm-up cost, relatively speaking,
+is smaller with a higher batch size.
+
+--- PAGE 10 ---
+Dataflow Is All You Need
+4K
+BS1
+4K
+BS1
+4K
+BS8
+8K
+BS1
+8K
+BS8
+16K
+BS1
+Llama 3.1 
+8B
+16K
+BS8
+16K
+BS16
+4K
+BS1
+4K
+BS8
+4K
+BS16
+Llama 3.2 
+3B
+4K
+BS1
+4K
+BS8
+4K
+BS16
+Mixtral 
+8x7B
+4K
+BS1
+4K
+BS8
+8K
+BS1
+8K
+BS8
+Llama 3.1
+70B
+4K
+BS1
+4K
+BS8
+4K
+BS16
+Qwen 2.5 
+72B
+Llama 3.1 
+405B
+8K
+BS1
+8K
+BS4
+GeoMean
+DeepSeek
+R1-671B
+8K
+BS1
+8K
+BS4
+Llama 4 
+17B128E
+8K
+BS1
+8K
+BS2
+8K
+BS4
+32K
+BS1
+32K
+BS2
+32K
+BS4
+GPT OSS
+120B
+8K
+BS8
+64K
+BS2
+0.0
+0.00.5
+1.0
+1.5
+2.0
+2.5
+Speedup (Higher is better)
+Figure 10. Kernel looping speeds up on a broad variety of model architectures, batch sizes, and sequence lengths.
+D0 D1 D2 …
+D0 D1 D2 D3 D4 D5 D6 D7 …
+Time (microseconds)
+Base Kernel looping Max. HBM Bandwidth
+HBM Bandwidth Utilization (GB/s)
+2000
+1500
+1000
+500
+0
+0 50 100 150
+Figure 11. HBM bandwidth trace from one SN40 socket running
+Llama3.1-8B. Kernel looping(orange) sustains higher HBM band-
+width utilization over the baseline (blue).
+The speedup is more pronounced for models with a higher
+compute-to-memory ratio. This explains the lower gains we
+see on the 8B model compared to the 1B and 3B models.
+5.4 Schedule Offloading
+Figure 13 presents the draft model only speedup achieved
+by ScheduleOffloading compared to the baseline – without
+schedule offloading – when generating nine tokens. By
+allowing multiple draft model runs to proceed consecutively
+without repeated host-side coordination, ScheduleOffloading
+technique significantly reduces overhead and improves total
+throughput.
+Figure 12. Throughput improvement with batch streaming for a
+set of Llama (Dubey et al., 2024) draft models. 1B, 3B, and 8B
+are sizes of models.
+Qwen2.5 0.5B Llama 3.2 1B Llama 3.2 3B Llama 3.2 8B
+Figure 13. Schedule offloading speedup (compared to no offload-
+ing) for various batch sizes(BS) and k = 9.
+Note that smaller models reach higher speedup numbers
+when compared with larger models. The reason is that the
+host overhead targeted by the schedule offload optimization
+is greater, relatively speaking, for the smaller models.
+In addition, note that larger batch sizes typically yield less
+speedup. This is explained by the somewhat longer latencies
+of these configurations.
+5.5 SN40 vs. GPU vs. Roofline
+We compare the speculative decoding performance on SN40-
+16 and DGX H100 against (a) roofline target model perfor-
+mance (Figure 14a) and (b) roofline speculative decoding
+performance (Figure 14b). Speedup is calculated relative to
+the algorithmic roofline of a standalone target model on an
+HBM-driven architecture (equation 3).
+Roofline speculative decode performance is computed using
+equation 3 for both draft and target models, combined in a
+k : 1 ratio.
+The estimated DGX H100 performance (equation 4) is based
+on standalone draft and target model benchmarks with se-
+quence length 1, using the TensorRT-LLM (NVIDIA, d)
+setup. These results are applied to a speculative decod-
+ing trace from an inference request on SN40. The trace
+includes iteration counts, token statistics, and acceptance
+data, helping to remove discrepancies due to compiler and
+numerical format differences. However, speculative decod-
+ing overhead and longer sequence effects on target model
+
+--- PAGE 11 ---
+Dataflow Is All You Need
+Speedup (SD performance / 
+RL Target performance) 
+1
+0
+2
+3
+Batch Size
+Llama 3.1 70B SL=4K (SD) Llama 3.1 405B SL= 4K (SD) 
+B+KL+BS+
+Schedule offloading 
+SN40-16
+OOM
+OOM
+OOM
+Baseline(B)
+ SN40-16
+B+Kernel 
+Looping
+(KL)
+SN40-16
+B+KL+Batch 
+Streaming
+(BS)
+SN40-16
+Optimized
+DGX H1004
+(a) Speedup with speculative decoding (SD) on SN40 and GPU
+vs. peak target model performance.
+Percentage of RL Speculative Decode 
+Performance
+20%
+40%
+60%
+80%
+Llama 3.1 70B SL=4K (SD) Llama 3.1 405B SL=4K  (SD) 
+Optimized
+DGX H100
+Baseline
+SN40-16
+OOM
+OOM
+OOM
+0%
+Batch Size
+Optimized
+SN40-16
+(b) Comparison of achieved speculative decoding (SD) perfor-
+mance over roofline (RL) SD performance.
+Figure 14. SN40-16 vs. DGX H100 performance
+performance are not captured, making DGX H100 estimates
+optimistic.
+T imeDraf t H100E = Samples ∗ K ∗ iterationsSN 40M
+P erf ormanceDraf t H100M
+T imeT arget H100E = Samples ∗ iterationsSN 40M
+P erf ormanceT arget H100M
+P erf ormanceSD H100E = T otal T okensSN 40M
+T imeDraf t H100E + T imeT arget H100E
+W here, E = Estimated, M = M easured
+(4)
+Figure 14 shows that SN40-16 achieves a 60–80% higher
+speedup than DGX H100 on the Llama 3.1 70B specula-
+tive decoding workload. The 405B model could not run on
+DGX H100 due to memory limits. SN40-16 also achieves
+45–78% of its theoretical roofline across batch sizes. As
+model size increases—from 70B to 405B—efficiency im-
+proves. Despite having similar HBM bandwidth, SN40-16’s
+architecture and earlier-discussed optimizations yield supe-
+rior speculative decoding performance.
+To better understand the time distribution on SN40-16 sys-
+tems for the workloads in Figure 14, we break down the
+Llama 3.1 70B (SD) Llama 3.1 405B (SD) 
+75%
+50%
+25%
+0%
+1 2 4 8 10 1 2 4Batch size
+Percentage of total time 
+of one SD step
+Host SN40-Excess SN40-Memory Roofline
+100%
+(a) Batch sizes.
+SN40-Excess
+100%
+Llama 3.1 70B (SD) Llama 3.1 405B (SD)
+Percentage of total time 
+of one SD step
+K
+Host SN40-Memory Roofline
+75%
+50%
+25%
+0%
+5 9 5 9
+(b) k.
+Figure 15. Time distribution in speculative decoding on SN40 for
+various workload configurations.
+key components in Figure 15a. The SN40-Memory Roofline
+represents time taken by the draft and target models, based
+on the HBM roofline equation (equation 3). The Host slice
+captures time spent in the speculative decoding (SD) algo-
+rithm, including token acceptance, logits processing, and
+related transfers.
+Figure 15a shows that larger batch sizes increase the pro-
+portion of time spent beyond the roofline estimate (SN40-
+Excess), likely due to: A) increased compute-bound be-
+havior not captured by the HBM-based roofline, and B)
+greater I/O overhead. As the target model size increases,
+both SN40-Excess and Host time decrease—attributed to:
+A) better HBM utilization, bringing performance closer to
+the roofline, and B) SD workload remaining constant, as it
+depends on vocabulary size, not model size.
+Finally, Figure 15b illustrates the impact of the choice of
+the k value for speculative decoding. As k increases, the
+time spent on the draft model also increases. Draft mod-
+els typically exhibit more wasted performance due to their
+smaller size, limited parallelization potential, and warm-up
+latencies inherent in any given architecture. However, in-
+creasing the k value can improve the number of accepted
+draft model tokens, thereby reducing the number of calls
+to slower target models. This is reflected in the reduced
+fraction of SN40-Memory Roofline from k = 5 to k = 9.
+
+--- PAGE 12 ---
+Dataflow Is All You Need
+Table 4. Normalized speculative decode performance of SN40 for
+the different workload configurations.
+Model Config BS=1 BS=4 BS=16
+k=5 k=9 k=5 k=9 k=5 k=9
+Llama 70B-1B (SS=4k) 3.5 4.7 3.3 4.6 3.2 3.8
+Llama 70B-8B (SS=4k) 2.8 3.5 2.6 3.2 2.3 2.6
+Llama 70B-1B (SS=32k) 3.4 4.6 3.1 4.3 3.1 3.9
+Llama 70B-8B (SS=32k) 2.5 3.1 2.1 2.5 1.8 2.1
+Qwen2.5 72B-0.5B (SS=4k) 3.5 4.6 2.8 4.2 2.5 3.8
+Llama 405B-3B (SS=4k) 4.0 6.1 3.8 5.8 3.5 5.1
+Llama 405B-8B (SS=4k) 3.9 6.0 3.7 5.3 3.4 4.7
+5.6 Batched Speculative Decode
+Table 4 shows the speedup of batched speculative decoding
+compared to the target model baseline, illustrating how vari-
+ous factors – including the ratio of target to draft model size,
+sequence length, batch size, and the speculative decoding
+parameter k – affect the speedup achieved.
+In general, larger draft-to-target model ratios yield greater
+gains. For example, using the same draft model yields
+higher speedups for the Llama 405B model compared to
+the Llama 70B model. Conversely, using smaller 1B draft
+model for 70B target model provides better speedups com-
+pared to using 8B draft model.
+However, speedup diminish as the batch size grows. Large
+models benefit more from batch scaling because their one-
+time weight-loading cost is amortized over more samples,
+while the KV cache overhead for the smaller draft model
+becomes a bigger fraction of its total latency. Consequently,
+the performance gap between the draft and the target model
+narrows at higher batch sizes, reducing speculative decoding
+speedups. A similar effect occurs with longer sequence
+lengths. Increasing the sequence length from 4K to 32K
+disproportionately increases the latency of the draft model
+due to larger KV caches, so the relative advantage over the
+target model shrinks.
+Additionally, a higher k value (e.g., k = 9 vs. k = 5)
+typically improves speedups by allocating more generation
+steps to the faster draft model. However, the benefit of a
+larger k decreases as the batch size increases, again because
+the throughput of the draft model does not scale as well as
+the larger model under these conditions.
+6 DEPLOYMENT EXPERIENCE
+All techniques in this paper are deployed across
+all models on the SambaNova Cloud platform
+(cloud.sambanova.ai). Key metrics—Time to
+First Token (TTFT), token throughput, and context
+length—are available via third-party benchmarks such
+as Artificial Analysis (Artificial Analysis) and Open-
+Router (OpenRouter). We highlight key optimization
+aspects below.
+Graph Compilation: Compile-time optimizations, includ-
+ing KernelLooping and BatchStreaming, add negligible over-
+head. User annotations of looping regions constrain eligible
+subgraphs, reducing transformation complexity. In practice,
+a single compute graph instance is compiled; under tensor
+parallel (TP), graphs are identical across devices. Looping
+further reduces this to one decoder graph, compiled once
+on a single device. Thus, compile time and memory do not
+scale with decoder count. Model parameters do not affect
+compilation, as they do not change the graph structure to
+the compiler. Specifically, the sizes of intermediate ten-
+sor shapes are determined by the tile sizes chosen for the
+weights and KV caches, where the tile size is a function of
+the compute and memory latencies and not the size of the
+weights and KV caches themselves.
+Runtime Memory ScheduleOffloading is controlled by ap-
+plication heuristics. PEF schedule memory scales linearly
+with unrolling factor M , but remains small (a few MB). In
+practice, we notice that the benefit of M plateaus around 20.
+The added capacity overheads are negligible in relation to
+available HBM (100s of GB) and DRAM (TBs).
+Checkpoint Processing KernelLooping requires check-
+point weights to be formatted and arranged differently so
+that they can be read efficiently from HBM. Specifically,
+weights across decoder layers need to be packed into higher-
+dimensional tensors. Automatic checkpoint preprocessing
+infrastructure reads in compiler-generated metadata to ap-
+propriately restructure the checkpoint inputs.
+7 CONCLUSIONS
+This work demonstrates that overcoming decode inefficiency
+requires rethinking execution from first principles. We show
+that dataflow is all you need to deliver near-roofline perfor-
+mance for large-scale AI inference.
+Dataflow execution inherently overlaps compute, mem-
+ory, and communication across chips. Through hard-
+ware–software co-design on the SambaNova SN40 Re-
+configurable Dataflow Unit (RDU), we demonstrate how
+compiler-driven optimizations – KernelLooping, Batch-
+Streaming, and ScheduleOffloading – achieve over 75% of
+the theoretical roofline across diverse models, from small
+dense LLMs to large MoEs. End-to-end results with spec-
+ulative decoding show 6× faster token generation perfor-
+mance compared to single-model baselines and 1.7× higher
+throughput than a DGX H100 system with comparable ag-
+gregate HBM bandwidth. These techniques have proven
+robust in deployment, powering production inference at
+cloud.sambanova.ai.
+
+--- PAGE 13 ---
+Dataflow Is All You Need
+REFERENCES
+Nvidia dgx h100 datasheet. https://resources.nv
+idia.com/en-us-dgx-systems/ai-enterpr
+ise-dgx.
+Nvidia h100 tensor core gpu architecture. https://re
+sources.nvidia.com/en-us-tensor-core.
+The llama 4 herd: The beginning of a new era of natively
+multimodal ai innovation. https://ai.meta.co
+m/blog/llama-4-multimodal-intelligenc
+e/.
+Nvidia nvshmem. https://docs.nvidia.com/nv
+shmem/.
+Aimuyo, O. J., Oh, B., and Singh, R. Flashdmoe: Fast
+distributed moe in a single kernel, 2025. URL https:
+//arxiv.org/abs/2506.04667.
+Artificial Analysis. Artificial analysis: Independent analysis
+of ai models and api providers. URL https://arti
+ficialanalysis.ai/.
+Beeching, E., Tunstall, L., and Rush, S. Scaling test-time
+compute with open models. URL https://huggin
+gface.co/spaces/HuggingFaceH4/blogpo
+st-scaling-test-time-compute.
+Brown, B., Juravsky, J., Ehrlich, R., Clark, R., Le, Q. V., R´e,
+C., and Mirhoseini, A. Large language monkeys: Scaling
+inference compute with repeated sampling, 2024. URL
+https://arxiv.org/abs/2407.21787.
+Chen, C., Borgeaud, S., Irving, G., Lespiau, J.-B., Sifre,
+L., and Jumper, J. Accelerating large language model
+decoding with speculative sampling, 2023. URL https:
+//arxiv.org/abs/2302.01318.
+Chen, M., Tworek, J., Jun, H., Yuan, Q., de Oliveira Pinto,
+H. P., Kaplan, J., Edwards, H., Burda, Y., Joseph, N.,
+Brockman, G., Ray, A., Puri, R., Krueger, G., Petrov,
+M., Khlaaf, H., Sastry, G., Mishkin, P., Chan, B., Gray,
+S., Ryder, N., Pavlov, M., Power, A., Kaiser, L., Bavar-
+ian, M., Winter, C., Tillet, P., Such, F. P., Cummings, D.,
+Plappert, M., Chantzis, F., Barnes, E., Herbert-Voss, A.,
+Guss, W. H., Nichol, A., Paino, A., Tezak, N., Tang,
+J., Babuschkin, I., Balaji, S., Jain, S., Saunders, W.,
+Hesse, C., Carr, A. N., Leike, J., Achiam, J., Misra,
+V., Morikawa, E., Radford, A., Knight, M., Brundage,
+M., Murati, M., Mayer, K., Welinder, P., McGrew, B.,
+Amodei, D., McCandlish, S., Sutskever, I., and Zaremba,
+W. Evaluating large language models trained on code.
+2021.
+Claude. Prompt caching with claude. URL https://ww
+w.anthropic.com/news/prompt-caching.
+Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H.,
+Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano,
+R., Hesse, C., and Schulman, J. Training verifiers to solve
+math word problems. arXiv preprint arXiv:2110.14168,
+2021.
+DeepSeek. Deepgemm: clean and efficient fp8 gemm ker-
+nels with fine-grained scaling. URL https://gith
+ub.com/deepseek-ai/DeepGEMM.
+DeepSeek-AI. Deepseek-v2: A strong, economical, and
+efficient mixture-of-experts language model, 2024.
+DeepSeek-AI, Liu, A., Feng, B., Xue, B., Wang, B., Wu, B.,
+Lu, C., Zhao, C., Deng, C., Zhang, C., Ruan, C., Dai, D.,
+Guo, D., Yang, D., Chen, D., Ji, D., Li, E., Lin, F., Dai,
+F., Luo, F., Hao, G., Chen, G., Li, G., Zhang, H., Bao,
+H., Xu, H., Wang, H., Zhang, H., Ding, H., Xin, H., Gao,
+H., Li, H., Qu, H., Cai, J. L., Liang, J., Guo, J., Ni, J., Li,
+J., Wang, J., Chen, J., Chen, J., Yuan, J., Qiu, J., Li, J.,
+Song, J., Dong, K., Hu, K., Gao, K., Guan, K., Huang,
+K., Yu, K., Wang, L., Zhang, L., Xu, L., Xia, L., Zhao,
+L., Wang, L., Zhang, L., Li, M., Wang, M., Zhang, M.,
+Zhang, M., Tang, M., Li, M., Tian, N., Huang, P., Wang,
+P., Zhang, P., Wang, Q., Zhu, Q., Chen, Q., Du, Q., Chen,
+R. J., Jin, R. L., Ge, R., Zhang, R., Pan, R., Wang, R.,
+Xu, R., Zhang, R., Chen, R., Li, S. S., Lu, S., Zhou, S.,
+Chen, S., Wu, S., Ye, S., Ye, S., Ma, S., Wang, S., Zhou,
+S., Yu, S., Zhou, S., Pan, S., Wang, T., Yun, T., Pei, T.,
+Sun, T., Xiao, W. L., Zeng, W., Zhao, W., An, W., Liu,
+W., Liang, W., Gao, W., Yu, W., Zhang, W., Li, X. Q.,
+Jin, X., Wang, X., Bi, X., Liu, X., Wang, X., Shen, X.,
+Chen, X., Zhang, X., Chen, X., Nie, X., Sun, X., Wang,
+X., Cheng, X., Liu, X., Xie, X., Liu, X., Yu, X., Song,
+X., Shan, X., Zhou, X., Yang, X., Li, X., Su, X., Lin, X.,
+Li, Y. K., Wang, Y. Q., Wei, Y. X., Zhu, Y. X., Zhang,
+Y., Xu, Y., Xu, Y., Huang, Y., Li, Y., Zhao, Y., Sun, Y.,
+Li, Y., Wang, Y., Yu, Y., Zheng, Y., Zhang, Y., Shi, Y.,
+Xiong, Y., He, Y., Tang, Y., Piao, Y., Wang, Y., Tan, Y.,
+Ma, Y., Liu, Y., Guo, Y., Wu, Y., Ou, Y., Zhu, Y., Wang,
+Y., Gong, Y., Zou, Y., He, Y., Zha, Y., Xiong, Y., Ma, Y.,
+Yan, Y., Luo, Y., You, Y., Liu, Y., Zhou, Y., Wu, Z. F.,
+Ren, Z. Z., Ren, Z., Sha, Z., Fu, Z., Xu, Z., Huang, Z.,
+Zhang, Z., Xie, Z., Zhang, Z., Hao, Z., Gou, Z., Ma, Z.,
+Yan, Z., Shao, Z., Xu, Z., Wu, Z., Zhang, Z., Li, Z., Gu,
+Z., Zhu, Z., Liu, Z., Li, Z., Xie, Z., Song, Z., Gao, Z.,
+and Pan, Z. Deepseek-v3 technical report, 2025. URL
+https://arxiv.org/abs/2412.19437.
+DeepSeek-AI, D. G. e. a. Deepseek-r1: Incentivizing reason-
+ing capability in llms via reinforcement learning, 2025.
+URL https://arxiv.org/abs/2501.12948.
+Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle,
+A., Letman, A., Mathur, A., Schelten, A., Yang, A., Fan,
+
+--- PAGE 14 ---
+Dataflow Is All You Need
+A., et al. The llama 3 herd of models. arXiv e-prints, pp.
+arXiv–2407, 2024.
+Google. Context caching - google gemini api documentation.
+URL https://ai.google.dev/gemini-api
+/docs/caching.
+Jiang, A. Q., Sablayrolles, A., Roux, A., Mensch, A., Savary,
+B., Bamford, C., Chaplot, D. S., de las Casas, D., Hanna,
+E. B., Bressand, F., Lengyel, G., Bour, G., Lample, G.,
+Lavaud, L. R., Saulnier, L., Lachaux, M.-A., Stock, P.,
+Subramanian, S., Yang, S., Antoniak, S., Scao, T. L.,
+Gervet, T., Lavril, T., Wang, T., Lacroix, T., and Sayed,
+W. E. Mixtral of experts, 2024a. URL https://arxi
+v.org/abs/2401.04088.
+Jiang, C., Tian, Y., Jia, Z., Zheng, S., Wu, C., and Wang,
+Y. Lancet: Accelerating mixture-of-experts training via
+whole graph computation-communication overlapping,
+2024b. URL https://arxiv.org/abs/2404.1
+9429.
+Leviathan, Y., Kalman, M., and Matias, Y. Fast inference
+from transformers via speculative decoding. In Inter-
+national Conference on Machine Learning, pp. 19274–
+19286. PMLR, 2023.
+Li, X., Zhang, T., Dubois, Y., Taori, R., Gulrajani, I.,
+Guestrin, C., Liang, P., and Hashimoto, T. B. Alpacaeval:
+An automatic evaluator of instruction-following models.
+https://github.com/tatsu-lab/alpaca_
+eval, 5 2023.
+Liu, X., Daniel, C., Hu, L., Kwon, W., Li, Z., Mo, X., Che-
+ung, A., Deng, Z., Stoica, I., and Zhang, H. Optimizing
+speculative decoding for serving large language models
+using goodput, 2024. URL https://arxiv.org/
+abs/2406.14066.
+Miao, X., Oliaro, G., Zhang, Z., Cheng, X., Wang, Z.,
+Zhang, Z., Wong, R. Y. Y., Zhu, A., Yang, L., Shi,
+X., Shi, C., Chen, Z., Arfeen, D., Abhyankar, R., and
+Jia, Z. Specinfer: Accelerating large language model
+serving with tree-based speculative inference and verifi-
+cation. In Proceedings of the 29th ACM International
+Conference on Architectural Support for Programming
+Languages and Operating Systems, Volume 3, ASPLOS
+’24, pp. 932–949, New York, NY, USA, 2024. Associa-
+tion for Computing Machinery. ISBN 9798400703867.
+doi: 10.1145/3620666.3651335. URL https:
+//doi.org/10.1145/3620666.3651335.
+NVIDIA. Getting started with cuda graphs. https://de
+veloper.nvidia.com/blog/cuda-graphs/,
+a.
+NVIDIA. Collective communications library (nccl). http
+s://developer.nvidia.com/nccl, b.
+NVIDIA. Nsight systems. https://developer.nv
+idia.com/nsight-systems, c.
+NVIDIA. Tensorrt-llm. https://docs.nvidia.co
+m/tensorrt-llm/index.html, d.
+NVIDIA. Tensorrt-llm speculative decoding boosts in-
+ference throughput by up to 3.6x, e. URL https:
+//developer.nvidia.com/blog/tensorrt
+-llm-speculative-decoding-boosts-inf
+erence-throughput-by-up-to-3-6x/.
+OpenAI. Prompt caching - openai. URL https://plat
+form.openai.com/docs/guides/prompt-c
+aching.
+OpenAI. “learning to reason with llms,”, 2024. URL http
+s://openai.com/index/learning-to-rea
+son-with-llms/.
+OpenAI, S. A. e. a. gpt-oss-120b gpt-oss-20b model card,
+2025. URL https://arxiv.org/abs/2508.1
+0925.
+OpenRouter. Openrouter: The unified interface for llms.
+URL https://openrouter.ai/.
+Pope, R., Douglas, S., Chowdhery, A., Devlin, J., Bradbury,
+J., Levskaya, A., Heek, J., Xiao, K., Agrawal, S., and
+Dean, J. Efficiently scaling transformer inference, 2022.
+Prabhakar, R. Sambanova sn40l rdu: Breaking the barrier
+of trillion+ parameter scale gen ai computing. In 2024
+IEEE Hot Chips 36 Symposium (HCS), pp. 1–24, Los
+Alamitos, CA, USA, aug 2024. IEEE Computer Society.
+doi: 10.1109/HCS61935.2024.10664717. URL https:
+//doi.ieeecomputersociety.org/10.110
+9/HCS61935.2024.10664717.
+Prabhakar, R., Sivaramakrishnan, R., Gandhi, D., Du, Y.,
+Wang, M., Song, X., Zhang, K., Gao, T., Wang, A., Li,
+K., Sheng, Y., Brot, J., Sokolov, D., Vivek, A., Leung,
+C., Sabnis, A., Bai, J., Zhao, T., Gottscho, M., Jackson,
+D., Luttrell, M., Shah, M. K., Chen, E., Liang, K., Jain,
+S., Thakker, U., Huang, D., Jairath, S., Brown, K. J., and
+Olukotun, K. Sambanova sn40l: Scaling the ai memory
+wall with dataflow and composition of experts, 2024.
+URL https://arxiv.org/abs/2405.07518.
+Shulai Zhang, Ningxin Zheng, H. L. Z. J. W. B. C. J. Q. H. W.
+C. S. Z. L.-W. C. Q. C. and Liu, X. Comet: Fine-grained
+computation-communication overlapping for mixture-of-
+experts, 2025.
+Snell, C., Lee, J., Xu, K., and Kumar, A. Scaling llm
+test-time compute optimally can be more effective than
+scaling model parameters, 2024. URL https://arxi
+v.org/abs/2408.03314.
+
+--- PAGE 15 ---
+Dataflow Is All You Need
+Son, G. Qwq-longcot dataset on huggingface. URL https:
+//huggingface.co/datasets/amphora/Qw
+Q-LongCoT-130K.
+Spector, B., Juravsky, J., Sul, S., Dugan, O., Lim, D., Fu, D.,
+Arora, S., and R´e, C. Look ma, no bubbles! designing a
+low-latency megakernel for llama-1b, May 2025a. URL
+https://hazyresearch.stanford.edu/bl
+og/2025-05-27-no-bubbles.
+Spector, B., Juravsky, J., Sul, S., Lim, D., Dugan, O., Arora,
+S., and R´e, C. We bought the whole gpu, so we’re damn
+well going to use the whole gpu, September 2025b. URL
+https://hazyresearch.stanford.edu/bl
+og/2025-09-28-tp-llama-main.
+Team, Q. Qwen2.5: A party of foundation models, Septem-
+ber 2024. URL https://qwenlm.github.io/b
+log/qwen2.5/.
+vLLM Team. How speculative decoding boosts vllm per-
+formance by up to 2.8x. URL https://blog.vllm.
+ai/2024/10/17/spec-decode.html.
+Wu, M., Cheng, X., Liu, S., Shi, C., Ji, J., Ao, K., Vel-
+liengiri, P., Miao, X., Padon, O., and Jia, Z. Mirage:
+A multi-level superoptimizer for tensor programs. In
+19th USENIX Symposium on Operating Systems Design
+and Implementation (OSDI 25), Boston, MA, July 2025.
+USENIX Association.
+Yang, A., Yang, B., Hui, B., Zheng, B., Yu, B., Zhou, C.,
+Li, C., Li, C., Liu, D., Huang, F., Dong, G., Wei, H., Lin,
+H., Tang, J., Wang, J., Yang, J., Tu, J., Zhang, J., Ma, J.,
+Xu, J., Zhou, J., Bai, J., He, J., Lin, J., Dang, K., Lu, K.,
+Chen, K., Yang, K., Li, M., Xue, M., Ni, N., Zhang, P.,
+Wang, P., Peng, R., Men, R., Gao, R., Lin, R., Wang, S.,
+Bai, S., Tan, S., Zhu, T., Li, T., Liu, T., Ge, W., Deng,
+X., Zhou, X., Ren, X., Zhang, X., Wei, X., Ren, X., Fan,
+Y., Yao, Y., Zhang, Y., Wan, Y., Chu, Y., Liu, Y., Cui, Z.,
+Zhang, Z., and Fan, Z. Qwen2 technical report. arXiv
+preprint arXiv:2407.10671, 2024.
+Zhao, C., Zhou, S., Zhang, L., Deng, C., Xu, Z., Liu, Y.,
+Yu, K., Li, J., and Zhao, L. Deepep: an efficient expert-
+parallel communication library. https://github.c
+om/deepseek-ai/DeepEP, 2025.
