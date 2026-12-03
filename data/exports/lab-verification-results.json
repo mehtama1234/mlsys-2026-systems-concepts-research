@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T06:05:59+00:00",
+  "generated_at": "2026-12-03T06:06:24+00:00",
   "lab_count": 8,
   "labs": [
     {
@@ -118,11 +118,11 @@
         "baseline_ml_goodput_pct": 51.5,
         "prof_plus_raidserve_goodput_pct": 71.8,
         "goodput_lift_x": 1.39,
-        "f32_ltr_sum": -0.001953,
-        "f32_pairwise_tree_sum": -0.001953,
-        "non_associative_abs_drift": 0.0
+        "f32_ltr_sum": 0.0,
+        "f32_pairwise_tree_sum": 0.765625,
+        "non_associative_abs_drift": 0.765625
       },
-      "takeaway": "An 82.0% raw GPU utilization dashboard can mask 51.5% true ML Productivity Goodput; eBPF/XProf diagnosis + RaidServe lifts goodput 1.39x to 71.8%, while changing FP32 reduction order alone creates 0.000000 drift."
+      "takeaway": "An 82.0% raw GPU utilization dashboard can mask 51.5% true ML Productivity Goodput; eBPF/XProf diagnosis + RaidServe lifts goodput 1.39x to 71.8%, while changing FP32 reduction order alone creates 0.765625 drift."
     }
   ]
 }

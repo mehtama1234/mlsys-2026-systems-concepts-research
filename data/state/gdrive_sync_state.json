@@ -1,0 +1,128 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1TcuUyN8RY_Il8aSSCwfcxDI1eh2UYUZ4",
+  "files": {
+    "agentic-kernel-and-asic-optimization-clean-writeup.md": {
+      "id": "117UaMcHAMb4UHm12JtakHGB-Sm-sTV9_p2_7FJYZce8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:42+00:00"
+    },
+    "agentic-kernel-and-asic-optimization-notebooklm-source.md": {
+      "id": "1RviOX4UvuRnrz0thsuu_SjVGHUb-Xkdx3tieyD7axGM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:45+00:00"
+    },
+    "asymmetric-hardware-attention-kernels-clean-writeup.md": {
+      "id": "1Hl89NcBSuSq40dpW64M3OcnZQZLrIy8tpLeCgsSfSdY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:47+00:00"
+    },
+    "asymmetric-hardware-attention-kernels-notebooklm-source.md": {
+      "id": "1IZ4kmCOQG90WSIGY4ll3Y1scTr56mGEi_VMu00LLeUc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:50+00:00"
+    },
+    "fleet-profiling-goodput-and-resilient-serving-clean-writeup.md": {
+      "id": "1suirrqKWcPWOnFNqwwYZLwb-Egy3B-MZPe8AOYY_4G8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:53+00:00"
+    },
+    "fleet-profiling-goodput-and-resilient-serving-notebooklm-source.md": {
+      "id": "1VaK6_VVPUHAhsXz79SrDe70_eR0C2FPAMv5I0KAAfOA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:56+00:00"
+    },
+    "megakernel-dsl-and-compiler-autotuning-clean-writeup.md": {
+      "id": "1kwiyJ0Mly9SRtzE4McTzcDiBPDA37Q7NpHzX3wCbsSk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:06:59+00:00"
+    },
+    "megakernel-dsl-and-compiler-autotuning-notebooklm-source.md": {
+      "id": "1Ux1B7PVcxBDs9l3uG07j6rdIBKpqENHCABBcuvrYL5k",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:01+00:00"
+    },
+    "moe-serving-tax-and-kv-compression-clean-writeup.md": {
+      "id": "10_KxFseyYZQFocASfJwlkjKKqhzP988dcvTXSep3C7A",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:05+00:00"
+    },
+    "moe-serving-tax-and-kv-compression-notebooklm-source.md": {
+      "id": "1eqtkYAu1OaUfx0OfV1nvnGFT5Pt1uVrcP5BM6Zte8D0",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:07+00:00"
+    },
+    "pragmatic-inference-disaggregation-clean-writeup.md": {
+      "id": "1ImTKqm0kAdvkDto16HvcclZNpMnQ2USxvFpV6dOLbnc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:10+00:00"
+    },
+    "pragmatic-inference-disaggregation-notebooklm-source.md": {
+      "id": "1wPRlUAPHIDf4eondjrFDQ_CIxT4Yr5uevh4bAsthc8M",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:12+00:00"
+    },
+    "speculative-decoding-reality-and-diffusion-clean-writeup.md": {
+      "id": "1r2p9fPTgDFlDfXpSuvG2VKSQY_mC-sgPS3DQFGBJyqQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:15+00:00"
+    },
+    "speculative-decoding-reality-and-diffusion-notebooklm-source.md": {
+      "id": "1RRrDr22P_yZDjVS63bYMkxhWr9PoQU092wJctw8XzP4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:17+00:00"
+    },
+    "sram-dataflow-and-block-numerics-clean-writeup.md": {
+      "id": "1Use5spKci4niPeI0OThx6opXGMpLdvk9GwbOVU9GyS0",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:20+00:00"
+    },
+    "sram-dataflow-and-block-numerics-notebooklm-source.md": {
+      "id": "1966sR1M7i5vaPrb96g1rO8JLobQgSllavMooN2cC-PY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-03T06:07:22+00:00"
+    },
+    "agentic-kernel-and-asic-optimization-podcast-prompt.txt": {
+      "id": "12YklGW-C094aNf5UJ4SkUj08CvnEI7hp",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:23+00:00"
+    },
+    "asymmetric-hardware-attention-kernels-podcast-prompt.txt": {
+      "id": "1_kamELsZTfKEsWjyD7ap6ZYovZVHhtIx",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:24+00:00"
+    },
+    "fleet-profiling-goodput-and-resilient-serving-podcast-prompt.txt": {
+      "id": "1txvt8oVyYottZ4vRwl3KdniL7nUgKyxk",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:24+00:00"
+    },
+    "megakernel-dsl-and-compiler-autotuning-podcast-prompt.txt": {
+      "id": "1qzsI44fmXL7zCWuL8n3Cgd6VEmpzEvjO",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:25+00:00"
+    },
+    "moe-serving-tax-and-kv-compression-podcast-prompt.txt": {
+      "id": "1gluyyagQ4KeDbKHcgUToHq2KzKGNQ300",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:26+00:00"
+    },
+    "pragmatic-inference-disaggregation-podcast-prompt.txt": {
+      "id": "1OO5DbQK6jklSz3b3j5jfnr4nALWLfey0",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:26+00:00"
+    },
+    "speculative-decoding-reality-and-diffusion-podcast-prompt.txt": {
+      "id": "1_MXnLEUotW3V9bWR_WGw-RTtLCNZ1gNl",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:27+00:00"
+    },
+    "sram-dataflow-and-block-numerics-podcast-prompt.txt": {
+      "id": "1gunKAt8eUqsCS_fmsqP30qpBKmufk09T",
+      "as_gdoc": false,
+      "updated_at": "2026-12-03T06:07:28+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1TcuUyN8RY_Il8aSSCwfcxDI1eh2UYUZ4",
+  "updated_at": "2026-12-03T06:07:28+00:00"
+}

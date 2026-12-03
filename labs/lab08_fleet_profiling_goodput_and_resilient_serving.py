@@ -49,8 +49,8 @@ def simulate() -> dict:
     resilient_goodput = raw_duty_cycle * (1.0 - 0.06) * (1.0 - 0.04) * (1.0 - 0.03)
 
     # 2. Hawkeye non-associative float32 reduction drift across two valid accumulation orders
-    # Deterministic mixed-magnitude dot-product terms typical of transformer attention/GEMM
-    terms = [1e4] + [1e-3 * ((i % 7) - 3.0) for i in range(1, 513)] + [-1e4]
+    # Adding 512 small positive values onto 1e5 loses low-order mantissa bits in LTR vs pairwise tree
+    terms = [1e5] + [1e-3 * (1.0 + (i % 5) * 0.25) for i in range(512)] + [-1e5]
     ltr = sum_left_to_right_f32(terms)
     tree = sum_pairwise_f32(terms)
     abs_drift = abs(ltr - tree)
