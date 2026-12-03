@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-12-03T06:02:52+00:00",
+  "lab_count": 4,
+  "labs": [
+    {
+      "lab_id": "lab01_asymmetric_hardware_attention_kernels",
+      "topic": "Asymmetric Hardware Scaling, Kernel Pipelining & Cross-Vendor GPU Kernels",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "fma_exp2_max_rel_error": 8.9e-05,
+        "mufu_bound_tile_cycles": 185.0,
+        "fma_offloaded_tile_cycles": 101.75,
+        "pipeline_speedup_x": 1.818,
+        "best_overlap_reduce_scatter": "intra_sm",
+        "best_overlap_all_reduce": "inter_sm",
+        "ar_intra_sm_regression_pct": 61.8
+      },
+      "takeaway": "Offloading exp2 onto idle FMA lanes keeps relative error <= 0.0001 while lifting asymmetric tile throughput by 1.82x; across GPUs, intra_sm wins Reduce-Scatter while inter_sm wins All-Reduce (intra-SM regresses by 61.8%)."
+    },
+    {
+      "lab_id": "lab02_megakernel_dsl_and_compiler_autotuning",
+      "topic": "Dynamic Megakernel Compilation, Symbolic ML DSLs & Fleet Compiler Autotuning",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "decode_b1_discrete_us": 89.35,
+        "decode_b1_megakernel_us": 13.97,
+        "decode_b1_speedup_x": 6.39,
+        "decode_b8_speedup_x": 5.02,
+        "prefill_b512_discrete_us": 6196.82,
+        "prefill_b512_megakernel_us": 1598.51,
+        "prefill_b512_speedup_x": 3.88
+      },
+      "takeaway": "At small decode batch (B=1), Event Tensor megakernels achieve 6.39x speedup by erasing launch barriers and HBM flushes; at huge prefill (B=512), compute dominates and register pressure narrows the advantage to 3.88x."
+    },
+    {
+      "lab_id": "lab03_agentic_kernel_and_asic_optimization",
+      "topic": "Self-Improving Agentic Kernel Optimization & Virtuous Benchmark Loops",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "naive_selected": "iter6_relaxed_fp_shortcut",
+        "naive_sandbox_speedup_x": 2.8,
+        "naive_production_speedup_x": 0.65,
+        "naive_passes_opinfo": false,
+        "guarded_selected": "iter8_accelopt_memory_guided",
+        "guarded_production_speedup_x": 1.86,
+        "guarded_peak_mem_ratio": 0.92,
+        "production_gain_over_naive_x": 2.86
+      },
+      "takeaway": "Optimizing an unguarded sandbox proxy picks iter6_relaxed_fp_shortcut (2.80x sandbox -> 0.65x production failure), whereas trace-grounded OpInfo + memory guards pick iter8_accelopt_memory_guided (1.86x verified production speedup, 2.86x over naive)."
+    },
+    {
+      "lab_id": "lab04_sram_dataflow_and_block_numerics",
+      "topic": "SRAM Dataflow Inference Pipelines & Casting-Free Block-Scaled Numerics",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "naive_max_scale": 0.5429,
+        "scalesearch_opt_scale": 0.5266,
+        "naive_block_mse": 0.036226,
+        "scalesearch_block_mse": 0.03562,
+        "mse_reduction_pct": 1.7,
+        "bf16_gpu_21pct_bw_tbt_ms": 83.33,
+        "mxfp4_gpu_tbt_ms": 7.95,
+        "sram_ship_tbt_ms": 0.88
+      },
+      "takeaway": "ScaleSearch cuts 4-bit block MSE by 1.7% on an outlier block by trading slight outlier clipping for finer bulk resolution; moving from 21%-utilized HBM BF16 (83.3 ms/tok) to MXFP4 (8.0 ms) or SRAM SHIP (0.88 ms) breaks the decode movement wall."
+    }
+  ]
+}

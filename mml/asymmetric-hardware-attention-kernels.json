@@ -1,0 +1,100 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:asymmetric-hardware-attention-kernels",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why does doubling the fastest math engines on a chip sometimes leave real workloads waiting?",
+  "question_and_purpose": "Why does doubling a chip's main multiply engines leave an attention step waiting unless slower helper steps and chip-to-chip links are reshaped too?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "line",
+    "bottleneck",
+    "helper",
+    "overlap",
+    "wait"
+  ],
+  "layer_1_plain_answer": "A fast assembly line only moves as fast as its slowest station. When main multiply units double in speed, slower helper units and cable links become the new bottleneck. Workers on the main line sit in a wait unless you shift helper work onto idle lanes and overlap travel with math. This changes if the workload is small enough that the helper station and cable links never fall behind.",
+  "why_ladder": {
+    "what_changed": "FlashAttention-4 offloads part of softmax exp2 from Blackwell MUFU units onto idle FMA units via Cody-Waite range reduction and Horner polynomials with TMEM pipelining, while HipKittens and ParallelKittens expose explicit tile and intra- vs inter-SM overlap primitives.",
+    "why_it_helps": "Splitting exponential math onto unused FMA lanes removes the MUFU stall between matrix multiplies, and choosing intra-SM vs inter-SM overlap per collective avoids both idle SMs and shared-SM contention.",
+    "why_that_matters": "Eliminates idle Tensor Core wait cycles caused by asymmetric scaling between matrix-multiply throughput, non-matmul functional units, and inter-GPU links, reaching 1,605 TFLOPs/s on B200 (71% utilization).",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Two cashiers ring up groceries twice as fast as before, but one slow receipt printer blocks the line until a spare counter starts printing receipts in parallel.",
+    "disproof_test": "If an accelerator scaled MUFU exponential throughput, shared-memory bandwidth, and NVLink bandwidth linearly with Tensor Core FLOPs, software FMA exp2 emulation and inter-SM overlap partitioning would yield zero wall-clock speedup."
+  },
+  "familiar_situation": {
+    "example": "A bakery installs a double-speed oven, yet total loaves per hour barely budge because a single worker still slices and bags every loaf by hand.",
+    "what_analogy_does_not_preserve": "In a bakery, slicing is exact and independent of rounding error; on a GPU, software-emulating exp2 on FMA units introduces tiny polynomial approximation errors and uses registers that can reduce thread occupancy."
+  },
+  "concepts": [
+    {
+      "word": "line",
+      "meaning": "A sequence of hardware stages that each data block must pass through."
+    },
+    {
+      "word": "bottleneck",
+      "meaning": "The single slowest hardware unit that caps the pace of the whole step."
+    },
+    {
+      "word": "helper",
+      "meaning": "Non-multiply units like exponential calculators or data-copy engines."
+    },
+    {
+      "word": "overlap",
+      "meaning": "Running data transfer or helper math at the exact same time as matrix math."
+    },
+    {
+      "word": "wait",
+      "meaning": "Idle clock cycles where fast multiply units stall for inputs."
+    }
+  ],
+  "relationships": [
+    "Faster matrix units increase demand on helper exponential units until helper latency dominates step time.",
+    "Choosing intra-SM vs inter-SM overlap changes whether communication steals registers from compute or dedicates whole compute blocks to data movement."
+  ],
+  "mechanism": [
+    "Measure which unit (Tensor Core, MUFU exp2, shared memory, or interconnect) sets the tile step time.",
+    "Offload overflow exp2 math onto idle FMA lanes using range reduction and a degree-3 polynomial.",
+    "Select intra-SM overlap for reduce-scatter and dedicated inter-SM overlap for all-reduce to avoid contention."
+  ],
+  "boundary": "If sequence length is short or a collective is all-reduce rather than reduce-scatter, forcing intra-SM overlap can drop throughput from 450.9 to 172.3 TFLOP/s on 8xH100.",
+  "precise_terms": [
+    {
+      "term": "Asymmetric Hardware Scaling",
+      "plain_anchor": "main multiply engines speeding up faster than helper units and cables"
+    },
+    {
+      "term": "MUFU Software exp2 Emulation (FlashAttention-4)",
+      "plain_anchor": "borrowing idle general math lanes to share exponential helper work"
+    },
+    {
+      "term": "Intra-SM vs Inter-SM Overlap (ParallelKittens)",
+      "plain_anchor": "sharing each worker vs dedicating separate workers to move data between chips"
+    },
+    {
+      "term": "Tile Primitives (HipKittens / ThunderKittens)",
+      "plain_anchor": "small reusable data-block building blocks that map cleanly onto both NVIDIA and AMD chips"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/asymmetric-hardware-attention-kernels.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/asymmetric-hardware-attention-kernels.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "9c91fe82098c68cdbe32b4e79ea0b1fca1ae9626de2547349705559db6e1cc02"
+  },
+  "challenge": "Objection: Why not let a compiler like Triton handle Blackwell and AMD automatically? Check: FlashAttention-4 runs 2.7x faster than Triton on B200 because standard compiler lowering does not split MUFU exp2 across FMA lanes or co-schedule TMEM pipelines.",
+  "transfer": {
+    "scenario": "A warehouse upgrades its picking robots to work 3x faster, while the single barcode scanner at the packing belt stays the same speed. Management plans to buy even faster robots next quarter.",
+    "question": "Will faster robots raise hourly shipped boxes, and what single change would actually lift throughput?"
+  },
+  "rubric": {
+    "strong": "Predicts hourly boxes will stay flat because the barcode scanner is the bottleneck; recommends offloading scanning to idle packing stations or overlapping scanning with picking.",
+    "partial": "Notices the packing belt is crowded without linking it to asymmetric stage speeds.",
+    "misconception": "Assumes buying faster robots always raises total output proportionally."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

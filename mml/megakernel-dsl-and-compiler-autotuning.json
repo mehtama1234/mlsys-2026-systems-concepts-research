@@ -1,0 +1,96 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:megakernel-dsl-and-compiler-autotuning",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why can launching many small fast steps be slower than running one steady worker?",
+  "question_and_purpose": "Why can splitting a model into dozens of tiny separate GPU steps waste time in pauses, and when does merging them into one steady worker win?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "pause",
+    "handoff",
+    "ticket",
+    "worker",
+    "guess"
+  ],
+  "layer_1_plain_answer": "Stopping a whole team between every tiny chore creates a pause at every handoff. Even if each chore is quick, waiting for a fresh ticket from the manager and clearing the workbench wastes time. Merging chores into one steady worker lets each piece move forward the moment it is ready, while testing real timings beats a rough guess. This flips when each chore is already huge enough to keep every worker busy for a long stretch.",
+  "why_ladder": {
+    "what_changed": "Event Tensor compiles multi-operator graphs into a single persistent dynamic megakernel with tile-level producer-consumer events, Wave automates matrix-core addressing via a symbolic Python DSL, and CATWILD replaces static TPU compiler cost guesses with fleet autotuning.",
+    "why_it_helps": "Tile-level events remove host dispatch gaps and grid-wide barriers between operators, while empirical autotuning measures real hardware timing instead of relying on inaccurate analytical models.",
+    "why_that_matters": "Removes idle wait time from kernel launch overhead, global barrier drains, and off-chip memory round-trips during low-latency decode while reclaiming stranded fleet cycles across diverse TPU shapes.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Instead of stopping an entire kitchen after every chopped onion to wait for the head chef's whistle, the cook hands each chopped bowl straight to the pan the second it is full.",
+    "disproof_test": "If host launch latency and global barrier drain time were zero and intermediate activations stayed resident in L2 across launches, compiling an Event Tensor megakernel would show no latency gain over discrete kernels."
+  },
+  "familiar_situation": {
+    "example": "A bucket brigade passing water continuously puts out a fire much faster than stopping the whole line after every bucket to count and restart.",
+    "what_analogy_does_not_preserve": "A bucket brigade has no register limit per person; merging too many GPU operators into one megakernel can exceed per-SM register and shared-memory budgets, reducing active warps."
+  },
+  "concepts": [
+    {
+      "word": "pause",
+      "meaning": "A forced stop where all compute units finish and wait before the next step begins."
+    },
+    {
+      "word": "handoff",
+      "meaning": "Passing finished data tiles from one stage directly to the next stage."
+    },
+    {
+      "word": "ticket",
+      "meaning": "A host CPU command launching a new GPU kernel."
+    },
+    {
+      "word": "worker",
+      "meaning": "A persistent GPU thread block that stays alive across multiple stages."
+    },
+    {
+      "word": "guess",
+      "meaning": "A static compiler cost formula that estimates runtime without measuring real hardware."
+    }
+  ],
+  "relationships": [
+    "More discrete kernel launches increase cumulative pause and off-chip writeback overhead in small-batch decode.",
+    "Direct tile handoffs replace grid-wide barriers with local producer-consumer signaling."
+  ],
+  "mechanism": [
+    "Represent cross-operator tile dependencies explicitly using Event Tensor signals.",
+    "Lower symbolic tile math and matrix-core addresses automatically via Wave.",
+    "Tune compiler tiling and fusion flags empirically against real hardware runs as in CATWILD."
+  ],
+  "boundary": "At very large prefill batch sizes where individual GEMMs already saturate all SMs for milliseconds, megakernel register pressure and autotuning compile time can outweigh launch-overhead savings.",
+  "precise_terms": [
+    {
+      "term": "Event Tensor Dynamic Megakernel",
+      "plain_anchor": "one persistent GPU worker using local tile handoff signals instead of global launch pauses"
+    },
+    {
+      "term": "Symbolic ML DSL (Wave)",
+      "plain_anchor": "high-level tile math where the compiler writes hardware memory addresses automatically"
+    },
+    {
+      "term": "Fleet Compiler Autotuning (CATWILD)",
+      "plain_anchor": "measuring real chip timings in production instead of trusting a static compiler guess"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/megakernel-dsl-and-compiler-autotuning.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/megakernel-dsl-and-compiler-autotuning.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "e0ddf8f4451598f2a2f439f9ad36bffc64699cf04a61f19b1a581e13a108cfd4"
+  },
+  "challenge": "Objection: Don't CUDA Graphs already remove CPU launch overhead? Check: CUDA Graphs cut CPU submission jitter, but they still enforce grid-wide barriers and HBM/L2 round-trips between kernels, which Event Tensor eliminates.",
+  "transfer": {
+    "scenario": "A small print shop prints 10-page booklets by running all pages through printing, shutting down the press to inspect the whole batch, then starting the stapler. A rival links printer output directly to the stapler per booklet.",
+    "question": "Why does the rival finish urgent 5-booklet orders much faster, and when would the rival's setup lose its edge?"
+  },
+  "rubric": {
+    "strong": "Explains that direct per-booklet handoff removes batch-wide wait barriers on small urgent runs, while on a massive 50,000-booklet print run the fixed setup pause becomes negligible.",
+    "partial": "Says the rival is faster because there is less waiting, without identifying small-batch vs huge-batch crossover.",
+    "misconception": "Claims linking stages always doubles speed regardless of order size."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
