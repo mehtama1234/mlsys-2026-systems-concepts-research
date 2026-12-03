@@ -41,3 +41,18 @@
 - **Deterministic Zero-GPU Labs (`labs/lab01_*.py` .. `labs/lab08_*.py`):** `8/8` passing `python3 labs/run_all_labs.py` → [`data/exports/lab-verification-results.json`](data/exports/lab-verification-results.json).
 - **NotebookLM Podcast Kits (`data/exports/notebooklm/`):** `24` files (`8` clean writeups + `8` NotebookLM sources + `8` podcast prompts) + `INDEX.md`, synced cleanly to Google Drive.
 - **Automated Weekly Ingestion CI:** Wired to canonical Signal-Desk Engine via [`.github/workflows/signal-desk.yml`](.github/workflows/signal-desk.yml).
+
+## Website
+
+`site/index.html` is the conference's start page, built from the signal-desk-ui kit: one page for each theme, a sources page
+with every number, its source and where in it, and the kit's own CSS, one script and fonts in `site/sd-kit/`. It makes
+no network request.
+
+To rebuild it, with a signal-desk-ui checkout beside this one (run `npm ci` there once):
+
+```bash
+scripts/build_site_from_kit.sh ../signal-desk-ui
+```
+
+Open `site/index.html` in a browser; the folder also works from any static host. `site/site.json` records the kit
+commit and the export date.
