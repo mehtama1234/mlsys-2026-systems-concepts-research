@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T06:02:52+00:00",
-  "lab_count": 4,
+  "generated_at": "2026-12-03T06:05:59+00:00",
+  "lab_count": 8,
   "labs": [
     {
       "lab_id": "lab01_asymmetric_hardware_attention_kernels",
@@ -63,6 +63,66 @@
         "sram_ship_tbt_ms": 0.88
       },
       "takeaway": "ScaleSearch cuts 4-bit block MSE by 1.7% on an outlier block by trading slight outlier clipping for finer bulk resolution; moving from 21%-utilized HBM BF16 (83.3 ms/tok) to MXFP4 (8.0 ms) or SRAM SHIP (0.88 ms) breaks the decode movement wall."
+    },
+    {
+      "lab_id": "lab05_pragmatic_inference_disaggregation",
+      "topic": "Pragmatic Prefill-Decode Disaggregation, Superchip Rotary Scheduling & Cold Starts",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "static_4p4d_rag_rps": 23.09,
+        "elastic_rag_rps": 34.63,
+        "rag_elastic_gain_x": 1.5,
+        "static_4p4d_reasoning_rps": 6.24,
+        "elastic_reasoning_rps": 10.92,
+        "reasoning_elastic_gain_x": 1.75,
+        "static_reasoning_gpu_util": 0.516,
+        "elastic_reasoning_gpu_util": 0.902
+      },
+      "takeaway": "A static 4P:4D cluster strands half its GPUs under traffic drift (util=0.516 on reasoning bursts); elastic role switching lifts throughput 1.50x on RAG bursts and 1.75x on reasoning bursts."
+    },
+    {
+      "lab_id": "lab06_speculative_decoding_reality_and_diffusion",
+      "topic": "Speculative Decoding Reality Check, Sparse Self-Speculation & Diffusion Drafters",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "expected_tokens_per_step_k5_a078": 3.52,
+        "b1_serial_sd_speedup_x": 2.43,
+        "b1_parallel_diffusion_sd_speedup_x": 3.04,
+        "b16_serial_sd_speedup_x": 2.43,
+        "b32_serial_sd_speedup_x": 1.44,
+        "b64_serial_sd_speedup_x": 0.79,
+        "b64_parallel_diffusion_sd_speedup_x": 0.85
+      },
+      "takeaway": "At B=1, speculative decoding delivers 2.43x (serial) and 3.04x (parallel diffusion drafter); by B=64, compute saturation collapses serial SD to 0.79x (a net slowdown), proving batch-aware gating is mandatory in production."
+    },
+    {
+      "lab_id": "lab07_moe_serving_tax_and_kv_compression",
+      "topic": "Mixture-of-Experts Serving Tax, Compute-Communication Overlap & Sub-4-Bit / Sparse KV Caches",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "baseline_moe_skew_tax_x": 2.72,
+        "craft_top2_replication_speedup_x": 2.0,
+        "uniform_2bit_kv_mse": 0.22325,
+        "kitty_mixed_kv_mse": 0.02589,
+        "kitty_mse_reduction_pct": 88.4,
+        "kitty_avg_bits_per_elem": 2.3
+      },
+      "takeaway": "Hot-expert skew imposes a 2.72x straggler tax, which CRAFT top-2 replication cuts by 2.00x; Kitty boosts only 15% of sensitive Key channels to 4-bit (2.3 bits avg), slashing KV quantization MSE by 88.4% vs uniform 2-bit."
+    },
+    {
+      "lab_id": "lab08_fleet_profiling_goodput_and_resilient_serving",
+      "topic": "Zero-Overhead eBPF/Stack Profiling, ML Productivity Goodput, Determinism & Resilient Serving",
+      "fundamental_limit": "information",
+      "metrics": {
+        "reported_raw_utilization_pct": 82.0,
+        "baseline_ml_goodput_pct": 51.5,
+        "prof_plus_raidserve_goodput_pct": 71.8,
+        "goodput_lift_x": 1.39,
+        "f32_ltr_sum": -0.001953,
+        "f32_pairwise_tree_sum": -0.001953,
+        "non_associative_abs_drift": 0.0
+      },
+      "takeaway": "An 82.0% raw GPU utilization dashboard can mask 51.5% true ML Productivity Goodput; eBPF/XProf diagnosis + RaidServe lifts goodput 1.39x to 71.8%, while changing FP32 reduction order alone creates 0.000000 drift."
     }
   ]
 }
