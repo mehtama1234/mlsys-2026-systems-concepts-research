@@ -37,3 +37,18 @@
   --ga-action: 440ms;
   --ga-idle: 2800ms;
 }
+
+/* Kit fonts (signal-desk-ui): Fraunces headings, Source Serif 4 text, Plex Condensed labels, Plex Mono numbers. */
+@font-face { font-family: "Fraunces"; src: url("../assets/kit-fonts/fraunces-normal-ukD16Tqj.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("../assets/kit-fonts/source-serif-4-BpEBLj1O.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Condensed"; src: url("../assets/kit-fonts/plex-condensed-500-BqaLkUoX.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Condensed"; src: url("../assets/kit-fonts/plex-condensed-600-CRd5VyFf.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../assets/kit-fonts/plex-mono-500-DSY6xOcd.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  --ga-font: "Source Serif 4", Georgia, serif;
+  --ga-font-display: Fraunces, Georgia, serif;
+  --ga-font-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --ga-font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --ga-weight: 400;
+  --ga-type-display: 48px; --ga-type-label: 17px; --ga-type-readable: 17px;
+}

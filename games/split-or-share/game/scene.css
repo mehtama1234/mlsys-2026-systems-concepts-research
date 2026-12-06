@@ -133,3 +133,9 @@ body { color: var(--page-ink, var(--ga-ink)); background: var(--ga-sky); font-si
   #mast .goal, #bulletin { font-size: 14px; }
   #objects .target { font-size: 13px; }
 }
+
+/* Kit typography roles */
+#mast h1 { font-family: var(--ga-font-display); font-weight: 600; letter-spacing: -.02em; }
+button, .ga-tutorial__controls button, #queue-title, .gauge > :first-child, #instrument, #forecast-hint { font-family: var(--ga-font-label); font-weight: 600; }
+.gauge-value, #forecast-values, #period, .queue-chip, #instrument strong { font-family: var(--ga-font-mono); font-weight: 500; }
+#locale { display: none; } /* English-only pilot */
