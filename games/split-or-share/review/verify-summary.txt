@@ -1,0 +1,18 @@
+ga verify --details, run 1 (no browser: headless shell missing) and run 2 (browser via symlink to installed 1243 build; run hit 570s timeout and browser crashed mid-run)
+i18n FAIL · en table has Chinese text (["language"]) · Fix: Fix the reported locale key, clipped text or state divergence on language change.
+copy FAIL · en: locale table needs a nonempty "subtitle" string · Fix: Correct the reported text or missing locale key in the shipped copy.
+firstlook NOT_RUN · Ask an independent newcomer to review the local screenshots and fill qa/firstlook.json · Fix: Prepare the first-look evidence and select an independent provider with --firstlook-provider.
+blind NOT_RUN · Missing qa/playtest-v2.json. Prepare a newcomer ticket with npx ga session blind <dir> --host manual. · Fix: Run `npx ga session blind <dir> --host manual`, have a newcomer reach an ending and import the current review.
+ux FAIL · U8 1280×800, en, informed seed 7 step 24: "Backlog balance 19.36 Target 19–21 Notes-transfer " is covered by main#stage (0/5 probes hit) | U7 390×844, en, informed seed 7 step 0: "cut-25" and "hold" are 4.0 CSS px apart (need 8) | U9 idle seed 1
+anim FAIL · handover-cut-25: browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id 29782BBDEE1F5ED0CBF080A2D9F2AA1C; handover-hike-25: browser.newContext: Target page, context or browser has been closed; handover-
+art FAIL · suite crashed: browser.newContext: Target page, context or browser has been closed · Fix: Open the recorded art evidence and fix the first failing frame or obtain the pending independent review.
+world FAIL · suite crashed: browser.newContext: Target page, context or browser has been closed · Fix: Bring the reported actions onto world objects and check world coverage on the failing viewport.
+life FAIL · suite crashed: browser.newContext: Target page, context or browser has been closed · Fix: Stage a visible response at the object or speaker involved in the action and record its witness.
+difficulty NOT_RUN · noisy: 0/12 episodes completed (seed 2000: browser.newContext: Target page, context or browser has been closed) · Fix: Check the measured tiers and make the declared progression change real decisions.
+dominance NOT_RUN · mono:hike: 0/40 episodes completed (seed 3000: browser.newContext: Target page, context or browser has been closed) · Fix: Replay the shortcut and ensure the recorded rules change its result.
+coverage NOT_RUN · 3/6 rules exercised in 16 held-out episodes; uncovered: K4, K5, K6; run ga trust '/home/user/mlsys-2026-systems-concepts-research/games/split-or-share' after reviewing 'agents/informed.mjs' · Fix: Exercise the uncovered rule families and a
+groundTruth FAIL · knowledge map has no skill rules: nothing is practised in play · Fix: Tie the reported rule or misconception to a reproducible consequence and record its source.
+determinism FAIL · suite crashed: browser.newContext: Target page, context or browser has been closed · Fix: Replay the reported seed and make state transitions depend only on seed and actions.
+env FAIL · suite crashed: browser.newContext: Target page, context or browser has been closed · Fix: Check the task, policy or replay in the report and keep browser and headless rules in sync.
+mastery NOT_RUN · 7.8% → 0.0% verified success, 64 held-out seeds, paired 95% interval [-41.8, 26.1] pp; run ga trust '/home/user/mlsys-2026-systems-concepts-research/games/split-or-share' after reviewing 'agents/informed.mjs' · Fix: Run the declared polic
+spec FAIL · suite crashed: browser.newContext: Target page, context or browser has been closed · Fix: Fix the reported requirement ID or run `npx ga session review <dir> --host manual` for independent evidence.

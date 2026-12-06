@@ -1,0 +1,749 @@
+{
+  "id": "split-or-share",
+  "title": "Split or Share",
+  "titleZh": "Split or Share",
+  "version": "0.1.0",
+  "template": "policy-turns",
+  "entry": "game/index.html",
+  "engine": "plain",
+  "genre": "Turn-based policy management sim",
+  "workflow": "management-sim",
+  "domain": "llm-serving-prefill-decode",
+  "knowledgeGoal": "Choose how much of a serving pool reads prompts versus writes answers, and see why a fixed split strands hardware when traffic shifts and role changes arrive late.",
+  "minutes": 5,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "art": {
+    "line": "open"
+  },
+  "look": {
+    "dimension": "2.5d",
+    "style": "ink-wash",
+    "stylisation": "Ink & Paper pack recoloured to the signal-desk research-light tokens: paper, ink, rust accent.",
+    "palette": [
+      "#f3ede2",
+      "#fbf7f0",
+      "#2b2622",
+      "#9a4a22",
+      "#fbf6ee",
+      "#8b2e1f",
+      "#3a2e26",
+      "#8f7d69",
+      "#3a2e26",
+      "#ece4d5"
+    ],
+    "camera": "Tall ink silhouettes and a pale recessional river create distance in a paper theatre.",
+    "conceit": "Ink & Paper"
+  },
+  "templateStyle": {
+    "pack": "ink-and-paper",
+    "version": 1,
+    "status": "preview"
+  },
+  "i18n": {
+    "locales": [
+      "en"
+    ],
+    "default": "en",
+    "dir": "game/i18n",
+    "viewports": {
+      "phone": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      }
+    }
+  },
+  "onboarding": {
+    "firstAction": "hike-25"
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "opening-cut-25",
+        "seed": 1,
+        "prefix": [],
+        "action": "cut-25"
+      },
+      {
+        "id": "opening-hike-25",
+        "seed": 1,
+        "prefix": [],
+        "action": "hike-25"
+      },
+      {
+        "id": "opening-say-tighten",
+        "seed": 1,
+        "prefix": [
+          "hike-25"
+        ],
+        "action": "say-tighten"
+      },
+      {
+        "id": "opening-say-steady",
+        "seed": 1,
+        "prefix": [
+          "hike-25"
+        ],
+        "action": "say-steady"
+      },
+      {
+        "id": "opening-say-ease",
+        "seed": 1,
+        "prefix": [
+          "hike-25"
+        ],
+        "action": "say-ease"
+      },
+      {
+        "id": "opening-cut-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten"
+        ],
+        "action": "cut-50"
+      },
+      {
+        "id": "opening-hike-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten"
+        ],
+        "action": "hike-50"
+      },
+      {
+        "id": "sunbreak-cut-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten"
+        ],
+        "action": "cut-50"
+      },
+      {
+        "id": "sunbreak-cut-25",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten"
+        ],
+        "action": "cut-25"
+      },
+      {
+        "id": "sunbreak-hike-25",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten"
+        ],
+        "action": "hike-25"
+      },
+      {
+        "id": "sunbreak-hike-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten"
+        ],
+        "action": "hike-50"
+      },
+      {
+        "id": "sunbreak-say-tighten",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold"
+        ],
+        "action": "say-tighten"
+      },
+      {
+        "id": "sunbreak-say-steady",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold"
+        ],
+        "action": "say-steady"
+      },
+      {
+        "id": "sunbreak-say-ease",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold"
+        ],
+        "action": "say-ease"
+      },
+      {
+        "id": "rush-cut-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady"
+        ],
+        "action": "cut-50"
+      },
+      {
+        "id": "rush-cut-25",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady"
+        ],
+        "action": "cut-25"
+      },
+      {
+        "id": "rush-hike-25",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady"
+        ],
+        "action": "hike-25"
+      },
+      {
+        "id": "rush-hike-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady"
+        ],
+        "action": "hike-50"
+      },
+      {
+        "id": "rush-say-tighten",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold"
+        ],
+        "action": "say-tighten"
+      },
+      {
+        "id": "rush-say-steady",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold"
+        ],
+        "action": "say-steady"
+      },
+      {
+        "id": "rush-say-ease",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold"
+        ],
+        "action": "say-ease"
+      },
+      {
+        "id": "handover-cut-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady"
+        ],
+        "action": "cut-50"
+      },
+      {
+        "id": "handover-cut-25",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady"
+        ],
+        "action": "cut-25"
+      },
+      {
+        "id": "handover-hike-25",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady"
+        ],
+        "action": "hike-25"
+      },
+      {
+        "id": "handover-hike-50",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady"
+        ],
+        "action": "hike-50"
+      },
+      {
+        "id": "handover-say-tighten",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady",
+          "hold"
+        ],
+        "action": "say-tighten"
+      },
+      {
+        "id": "handover-say-steady",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady",
+          "hold"
+        ],
+        "action": "say-steady"
+      },
+      {
+        "id": "handover-say-ease",
+        "seed": 1,
+        "prefix": [
+          "hike-25",
+          "say-tighten",
+          "hike-25",
+          "say-tighten",
+          "hike-50",
+          "say-tighten",
+          "hold",
+          "say-ease",
+          "cut-50",
+          "say-steady",
+          "cut-50",
+          "say-steady",
+          "hold",
+          "say-tighten",
+          "hike-50",
+          "say-ease",
+          "cut-25",
+          "say-steady",
+          "hold"
+        ],
+        "action": "say-ease"
+      }
+    ]
+  },
+  "firstlook": {
+    "en": {
+      "about": [
+        "Split or Share",
+        "West orchard"
+      ],
+      "goal": [
+        "Bring bed heat into its target band by handover. Keep the beds working and the crew on side."
+      ],
+      "firstAction": [
+        "Raise the fan by +0.25.",
+        "+0.25"
+      ],
+      "confirmed": [
+        "Fan order queued. The beds will feel it later."
+      ],
+      "nextAction": [
+        "Signal “Increase next” to the crew.",
+        "Increase next"
+      ]
+    },
+    "zh-CN": {
+      "about": [
+        "果园风房",
+        "西坡果园"
+      ],
+      "goal": [
+        "交班时把苗床温度稳在目标区间内，同时控制苗床负荷，守住班组信任。"
+      ],
+      "firstAction": [
+        "把风机调高 +0.25。",
+        "+0.25"
+      ],
+      "confirmed": [
+        "风机指令已入队，苗床晚几班才会感受到。"
+      ],
+      "nextAction": [
+        "向班组发出「下班调高」信号。",
+        "下班调高"
+      ]
+    }
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "periods": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "stage": {
+          "enum": [
+            "decide",
+            "press"
+          ]
+        },
+        "instrument": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "reading": {
+          "type": "number"
+        },
+        "core": {
+          "type": "number"
+        },
+        "strain": {
+          "type": "number"
+        },
+        "expectations": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "strainTarget": {
+          "type": "number"
+        },
+        "strainCap": {
+          "type": "number"
+        },
+        "trustFloor": {
+          "type": "number"
+        },
+        "neutral": {
+          "type": "number"
+        },
+        "activity": {
+          "type": "number"
+        },
+        "credibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "promise": {
+          "enum": [
+            "none",
+            "tighten",
+            "steady",
+            "ease"
+          ]
+        },
+        "news": {
+          "enum": [
+            "open",
+            "quiet",
+            "sunbreak",
+            "warm-roof",
+            "delivery",
+            "delivery-late",
+            "cold-front"
+          ]
+        },
+        "pipe": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 0.5
+          },
+          "maxItems": 4
+        },
+        "projection": {
+          "type": "object",
+          "properties": {
+            "reading": {
+              "type": "number"
+            },
+            "strain": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "actionSpace": {
+      "cut-50": {},
+      "cut-25": {},
+      "hold": {},
+      "hike-25": {},
+      "hike-50": {},
+      "say-tighten": {},
+      "say-steady": {},
+      "say-ease": {},
+      "no-comment": {}
+    },
+    "seats": {
+      "mode": "turn",
+      "ids": [
+        "player"
+      ]
+    },
+    "tasks": {
+      "difficulties": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "defaultDifficulty": 2,
+      "scenarios": [
+        "solo"
+      ],
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "lagged-stabilisation",
+        "description": "Read the delayed instrument effects and steer the site inside the handover limits.",
+        "eval": {
+          "split": "heldout",
+          "scenario": "solo",
+          "metrics": [
+            "success",
+            "score",
+            "credibility"
+          ]
+        },
+        "leakCheck": "Change future incidents, seed and RNG without changing the public view."
+      }
+    ]
+  },
+  "style": {
+    "pack": "ink-and-paper"
+  }
+}
