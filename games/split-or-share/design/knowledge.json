@@ -10,10 +10,16 @@
       "misconception": "Sharing machines is always cheaper because nothing sits idle.",
       "verification": "With a long-prompt burst and shared machines, writer pace dips; with a split it does not.",
       "boundary": "Relative effect only. The source gives no stall size, so the game shows a qualitative dip, not a number.",
-      "source": {
-        "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
-        "locator": "§1 para 2 (colocation preempts decode; disaggregation removes compute interference)"
-      }
+      "sources": [
+        {
+          "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
+          "locator": "§1 para 2 (colocation preempts decode; disaggregation removes compute interference)"
+        },
+        {
+          "file": "signal-desk-ui@432ee91 design/conferences/mlsys-2026/concepts.json",
+          "locator": "id split-phases, mechanism (reading is arithmetic-heavy, writing waits on memory)"
+        }
+      ]
     },
     {
       "id": "K2",
@@ -23,11 +29,21 @@
       "statement": "A fixed reader-to-writer split strands machines when the mix of long prompts to long answers shifts: one side idles while the other queues.",
       "misconception": "Pick the best split once and keep it.",
       "verification": "After the traffic wire flips from long prompts to long answers, an unchanged split shows idle readers and a growing writer queue.",
-      "boundary": "No ratio is claimed as best. Traffic shifts are authored game events, not measured traces.",
-      "source": {
-        "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
-        "locator": "§1 item 1 (Stranded Capacity Under Traffic Drift)"
-      }
+      "boundary": "No ratio is claimed as best. Traffic shifts are authored game events, not measured traces. The paper's 'up to 8x' is a best-case figure against a poor ratio; the game does not use it and stays relative.",
+      "sources": [
+        {
+          "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
+          "locator": "§1 item 1 (Stranded Capacity Under Traffic Drift)"
+        },
+        {
+          "file": "signal-desk-ui@432ee91 design/conferences/mlsys-2026/concepts.json",
+          "locator": "id split-phases, mistake (treating the split as fixed) and mechanism (wrong counts leave one stage idle)"
+        },
+        {
+          "file": "raw-material/extracted/beyond-the-buzz-a-pragmatic-take-on-inference-disaggregation.txt",
+          "locator": "line 548 (up to 8x goodput, 7x per GPU against a poor prefill:decode ratio; via kit intake.md:75)"
+        }
+      ]
     },
     {
       "id": "K3",
@@ -38,10 +54,12 @@
       "misconception": "The split is free once the machines are separate.",
       "verification": "Raising the reader share raises notes-transfer load; very long prompts raise it more.",
       "boundary": "Relative effect. The source gives no gigabyte or latency figures; the lab's constants in labs/lab05 are illustrative and are not used.",
-      "source": {
-        "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
-        "locator": "§1 item 2 (KV-Cache Transfer Ceiling); §2.1 (not a free lunch)"
-      }
+      "sources": [
+        {
+          "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
+          "locator": "§1 item 2 (KV-Cache Transfer Ceiling); §2.1 (not a free lunch)"
+        }
+      ]
     },
     {
       "id": "K4",
@@ -52,10 +70,12 @@
       "misconception": "A role change takes effect on the next turn.",
       "verification": "The same order moves the split only after the authored delay; a longer delay changes the first affected shift.",
       "boundary": "Delay length in shifts is a game setting. The source gives no durations.",
-      "source": {
-        "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
-        "locator": "§1 item 3 (Cold-Start Autoscaling Wall); §3 Industrial Labs (draining workers between roles)"
-      }
+      "sources": [
+        {
+          "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
+          "locator": "§1 item 3 (Cold-Start Autoscaling Wall); §3 Industrial Labs (draining workers between roles)"
+        }
+      ]
     },
     {
       "id": "K5",
@@ -66,10 +86,16 @@
       "misconception": "Splitting is the modern answer in every case.",
       "verification": "On the short-prompt, small-pool setting, the shared option scores at least as well as a split.",
       "boundary": "Qualitative threshold only. The source names conditions but no crossover values.",
-      "source": {
-        "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
-        "locator": "§3 Industry Production Reality; §2.1 (advantage depends on interference cost, transfer bandwidth, coordination)"
-      }
+      "sources": [
+        {
+          "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
+          "locator": "§3 Industry Production Reality; §2.1 (advantage depends on interference cost, transfer bandwidth, coordination)"
+        },
+        {
+          "file": "signal-desk-ui@432ee91 design/conferences/mlsys-2026/concepts.json",
+          "locator": "intake.md:80 (splitting helps most for prefill-heavy traffic and larger models)"
+        }
+      ]
     },
     {
       "id": "K6",
@@ -80,10 +106,12 @@
       "misconception": "Elastic switching removes the need to plan ahead.",
       "verification": "Following a traffic flip with a long delay still leaves a stranded window.",
       "boundary": "Combines two sourced limits; the interaction is the game's authored simplification.",
-      "source": {
-        "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
-        "locator": "§3 Industrial Labs (elastic role switching); §1 items 1 and 3"
-      }
+      "sources": [
+        {
+          "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
+          "locator": "§3 Industrial Labs (elastic role switching); §1 items 1 and 3"
+        }
+      ]
     }
   ],
   "unsourcedTemplateMechanics": [
