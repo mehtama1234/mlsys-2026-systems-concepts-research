@@ -25,3 +25,4 @@ ga verify --details, run 7 (full run, browser via symlinked chromium build)
 ✗ spec         FAIL    1 built, 0 missing, 0 broken, 2 not assessed of 3; R2 not assessed (no reviewer verdict)
 
 After the last layout pass (checked individually with --only): i18n PASS, readability PASS, copy PASS, onboarding PASS. world: desktop passes, phone still 21% (needs 50%).
+Phone portrait layout (two rows of six desks): world check phone 41% (needs 50%), was 21%. Desktop passes.

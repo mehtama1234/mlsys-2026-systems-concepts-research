@@ -2,18 +2,17 @@
   "version": 1,
   "game": "split-or-share",
   "gameVersion": "0.1.0",
-  "at": "2026-12-07T01:40:47.747Z",
+  "at": "2026-12-07T02:25:39.027Z",
   "scope": "subset",
   "status": "FAIL",
   "suites": {
     "world": {
       "status": "FAIL",
-      "summary": "en: phone: the game world fills 21% of the screen (median; need ≥ 50%); increase the visible world area; en: 4 shots have under 45% world: s1001-t000-en-phone, s1001-t003-en-phone, s1001-t008-en-phone",
+      "summary": "en: phone: the game world fills 41% of the screen (median; need ≥ 50%); increase the visible world area; en: 4 shots have under 45% world: s1001-t000-en-phone, s1001-t003-en-phone, s1001-t008-en-phone",
       "details": {
         "problems": [
-          "en: phone: the game world fills 21% of the screen (median; need ≥ 50%); increase the visible world area",
+          "en: phone: the game world fills 41% of the screen (median; need ≥ 50%); increase the visible world area",
           "en: 4 shots have under 45% world: s1001-t000-en-phone, s1001-t003-en-phone, s1001-t008-en-phone",
-          "en: 50% of actions sit on things in the world (need ≥ 60%); the rest are buttons on panels or cards",
           "en: median 89 words on screen (need ≤ 80); show it in the world instead of telling it"
         ],
         "shots": [
@@ -52,34 +51,34 @@
           {
             "id": "s1001-t000-en-phone",
             "lang": "en",
-            "worldShare": 0.207,
-            "actions": 4,
+            "worldShare": 0.41,
+            "actions": 0,
             "actionsInWorld": 0,
-            "words": 108
+            "words": 92
           },
           {
             "id": "s1001-t003-en-phone",
             "lang": "en",
-            "worldShare": 0.207,
-            "actions": 6,
+            "worldShare": 0.41,
+            "actions": 0,
             "actionsInWorld": 0,
-            "words": 121
+            "words": 90
           },
           {
             "id": "s1001-t008-en-phone",
             "lang": "en",
-            "worldShare": 0.174,
-            "actions": 6,
+            "worldShare": 0.378,
+            "actions": 0,
             "actionsInWorld": 0,
-            "words": 126
+            "words": 96
           },
           {
             "id": "s1001-t010-en-phone",
             "lang": "en",
-            "worldShare": 0.207,
-            "actions": 6,
+            "worldShare": 0.41,
+            "actions": 0,
             "actionsInWorld": 0,
-            "words": 122
+            "words": 91
           }
         ],
         "thresholds": {
@@ -95,11 +94,11 @@
     }
   },
   "profile": "default",
-  "buildDigest": "sha256:f4af6422876632c29e685a04b937830a0f4e89d9fd288edfd3b0ccb207534077",
+  "buildDigest": "sha256:696618e444c7211f25470defeb7d2730a64ae35176d8a35f3710c866a4a916cb",
   "evidenceSet": {
     "id": "browser",
     "version": 2,
-    "buildDigest": "sha256:f4af6422876632c29e685a04b937830a0f4e89d9fd288edfd3b0ccb207534077"
+    "buildDigest": "sha256:696618e444c7211f25470defeb7d2730a64ae35176d8a35f3710c866a4a916cb"
   },
   "reportFile": "qa/subsets/world/verification.json",
   "savedFullReport": "qa/verification.json"

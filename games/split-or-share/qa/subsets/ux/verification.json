@@ -1,0 +1,1272 @@
+{
+  "version": 1,
+  "game": "split-or-share",
+  "gameVersion": "0.1.0",
+  "at": "2026-12-07T02:25:46.898Z",
+  "scope": "subset",
+  "status": "FAIL",
+  "suites": {
+    "ux": {
+      "status": "FAIL",
+      "summary": "U8 1280×800, en, informed seed 7 step 16: \"Backlog balance 20.49 Target 18–22 Notes-transfer \" is covered by main#stage (0/5 probes hit) | U9 idle seed 1000 step 10: loss has no meter crossing its threshold or deadline with an unmet target | U20 idle seed 1000 step 10: visible loss cause did not name a crossed meter (none)",
+      "details": {
+        "checks": {
+          "U8": {
+            "status": "FAIL",
+            "summary": "U8 1280×800, en, informed seed 7 step 16: \"Backlog balance 20.49 Target 18–22 Notes-transfer \" is covered by main#stage (0/5 probes hit)",
+            "details": {
+              "sampled": 50,
+              "failures": 150,
+              "problems": [
+                "1280×800, en, informed seed 7 step 16: \"Backlog balance 20.49 Target 18–22 Notes-transfer \" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 7 step 16: \"reading\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 7 step 16: \"strain\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 7 step 16: \"idle\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 7 step 4: \"Backlog balance 20.16 Target 18–22 Notes-transfer \" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 7 step 4: \"reading\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 7 step 4: \"strain\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 7 step 4: \"idle\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 19 step 16: \"Backlog balance 20.28 Target 18–22 Notes-transfer \" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 19 step 16: \"reading\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 19 step 16: \"strain\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, informed seed 19 step 16: \"idle\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 19 step 11: \"Backlog balance 22.61 Target 18–22 Notes-transfer \" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 19 step 11: \"reading\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 19 step 11: \"strain\" is covered by main#stage (0/5 probes hit)",
+                "1280×800, en, random seed 19 step 11: \"idle\" is covered by main#stage (0/5 probes hit)",
+                "390×844, en, informed seed 7 step 0: \"cut-1\" is outside the viewport",
+                "390×844, en, informed seed 7 step 0: \"hold\" is outside the viewport",
+                "390×844, en, informed seed 7 step 0: \"add-1\" is outside the viewport",
+                "390×844, en, informed seed 7 step 0: \"go-share\" is outside the viewport",
+                "390×844, en, informed seed 7 step 3: \"cut-2\" is outside the viewport",
+                "390×844, en, informed seed 7 step 3: \"cut-1\" is outside the viewport",
+                "390×844, en, informed seed 7 step 3: \"hold\" is outside the viewport",
+                "390×844, en, informed seed 7 step 3: \"add-1\" is outside the viewport",
+                "390×844, en, informed seed 7 step 3: \"add-2\" is outside the viewport"
+              ]
+            }
+          },
+          "U7": {
+            "status": "PASS",
+            "summary": "U7 44×44 CSS px targets and 8px spacing across 50 phone frames",
+            "details": {
+              "sampled": 236,
+              "failures": 0,
+              "problems": []
+            }
+          },
+          "U3": {
+            "status": "NOT_RUN",
+            "summary": "U3 no [data-ga-preview] on sampled non-idle actions",
+            "details": {
+              "sampled": 194,
+              "failures": 0,
+              "problems": []
+            }
+          },
+          "U4": {
+            "status": "NOT_RUN",
+            "summary": "U4 no [data-ga-meter] with data-ga-min and data-ga-max",
+            "details": {
+              "sampled": 194,
+              "failures": 0,
+              "problems": []
+            }
+          },
+          "U6": {
+            "status": "NOT_RUN",
+            "summary": "U6 no usable [data-ga-turn] state path and phase()",
+            "details": {
+              "sampled": 0,
+              "failures": 0,
+              "problems": []
+            }
+          },
+          "U9": {
+            "status": "FAIL",
+            "summary": "U9 idle seed 1000 step 10: loss has no meter crossing its threshold or deadline with an unmet target",
+            "details": {
+              "sampled": 10,
+              "failures": 10,
+              "problems": [
+                "idle seed 1000 step 10: loss has no meter crossing its threshold or deadline with an unmet target",
+                "random seed 1000 step 4: loss has no meter crossing its threshold or deadline with an unmet target",
+                "misconception seed 1000 step 4: loss has no meter crossing its threshold or deadline with an unmet target",
+                "misconception seed 1000 step 10: loss has no meter crossing its threshold or deadline with an unmet target",
+                "misconception seed 1000 step 9: loss has no meter crossing its threshold or deadline with an unmet target",
+                "misconception seed 1000 step 4: loss has no meter crossing its threshold or deadline with an unmet target",
+                "idle seed 1001 step 10: loss has no meter crossing its threshold or deadline with an unmet target",
+                "random seed 1001 step 11: loss has no meter crossing its threshold or deadline with an unmet target",
+                "misconception seed 1001 step 10: loss has no meter crossing its threshold or deadline with an unmet target",
+                "misconception seed 1001 step 11: \"reading\" lacked a visible warning before loss (level ok, visible cue false, confirmation not sampled)"
+              ],
+              "attempts": 15,
+              "normalSpeedLosses": 10,
+              "replayProblems": [],
+              "losses": [
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 17.11 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 17.11,
+                      "after": 16.65,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 2.06 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 2.06,
+                      "after": 2.06,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.24 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.24,
+                      "after": 3.24,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "idle",
+                    "seed": 1000,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "add-2",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.26 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.26,
+                      "after": 20.16,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 12,
+                  "levelDeclarations": 12,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "random",
+                    "seed": 1000,
+                    "steps": 4
+                  }
+                },
+                {
+                  "id": "add-1",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.26 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.26,
+                      "after": 20.16,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 12,
+                  "levelDeclarations": 12,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 4
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 13.73 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 13.73,
+                      "after": 12.12,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 2.76 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 2.76,
+                      "after": 2.94,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 7.24 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 7.24,
+                      "after": 8.24,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 13.22 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 13.22,
+                      "after": 12.56,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 2.94 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 2.94,
+                      "after": 2.68,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 8.24 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 8.24,
+                      "after": 6.74,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 27,
+                  "levelDeclarations": 27,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 9
+                  }
+                },
+                {
+                  "id": "cut-2",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.26 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.26,
+                      "after": 20.16,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 12,
+                  "levelDeclarations": 12,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 4
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 16.62 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 16.62,
+                      "after": 19.95,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 3.07 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 3.07,
+                      "after": 3.07,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "idle",
+                    "seed": 1001,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "go-split",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 18.01 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 18.01,
+                      "after": 20.73,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 3.05,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 4.92 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 4.92,
+                      "after": 3.84,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 33,
+                  "levelDeclarations": 33,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "random",
+                    "seed": 1001,
+                    "steps": 11
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 22.57 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 22.57,
+                      "after": 26.52,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 9.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 9.96,
+                      "after": 9.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "reading",
+                      "text": "Backlog hit the emergency ceiling."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1001,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "add-1",
+                  "crossed": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.52 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.52,
+                      "after": 22.73,
+                      "kind": "threshold",
+                      "side": "above",
+                      "threshold": 22
+                    }
+                  ],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.52 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.52,
+                      "after": 22.73,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 3.05 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 3.05,
+                      "after": 2.71,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.84 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.84,
+                      "after": 4.84,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 33,
+                  "levelDeclarations": 33,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1001,
+                    "steps": 11
+                  }
+                }
+              ]
+            }
+          },
+          "U20": {
+            "status": "FAIL",
+            "summary": "U20 idle seed 1000 step 10: visible loss cause did not name a crossed meter (none)",
+            "details": {
+              "sampled": 10,
+              "failures": 10,
+              "problems": [
+                "idle seed 1000 step 10: visible loss cause did not name a crossed meter (none)",
+                "random seed 1000 step 4: visible loss cause did not name a crossed meter (none)",
+                "misconception seed 1000 step 4: visible loss cause did not name a crossed meter (none)",
+                "misconception seed 1000 step 10: visible loss cause did not name a crossed meter (none)",
+                "misconception seed 1000 step 9: visible loss cause did not name a crossed meter (none)",
+                "misconception seed 1000 step 4: visible loss cause did not name a crossed meter (none)",
+                "idle seed 1001 step 10: visible loss cause did not name a crossed meter (none)",
+                "random seed 1001 step 11: visible loss cause did not name a crossed meter (none)",
+                "misconception seed 1001 step 10: visible loss cause did not name a crossed meter (none)",
+                "misconception seed 1001 step 11: visible loss cause did not name a crossed meter (Backlog balance 20.52 Target 18–)"
+              ],
+              "attempts": 15,
+              "normalSpeedLosses": 10,
+              "replayProblems": [],
+              "losses": [
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 17.11 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 17.11,
+                      "after": 16.65,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 2.06 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 2.06,
+                      "after": 2.06,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.24 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.24,
+                      "after": 3.24,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "idle",
+                    "seed": 1000,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "add-2",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.26 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.26,
+                      "after": 20.16,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 12,
+                  "levelDeclarations": 12,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "random",
+                    "seed": 1000,
+                    "steps": 4
+                  }
+                },
+                {
+                  "id": "add-1",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.26 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.26,
+                      "after": 20.16,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 12,
+                  "levelDeclarations": 12,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 4
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 13.73 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 13.73,
+                      "after": 12.12,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 2.76 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 2.76,
+                      "after": 2.94,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 7.24 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 7.24,
+                      "after": 8.24,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 13.22 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 13.22,
+                      "after": 12.56,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 2.94 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 2.94,
+                      "after": 2.68,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 8.24 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 8.24,
+                      "after": 6.74,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 27,
+                  "levelDeclarations": 27,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 9
+                  }
+                },
+                {
+                  "id": "cut-2",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.26 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.26,
+                      "after": 20.16,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 12,
+                  "levelDeclarations": 12,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1000,
+                    "steps": 4
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 16.62 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 16.62,
+                      "after": 19.95,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 3.07 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 3.07,
+                      "after": 3.07,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.96,
+                      "after": 3.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "idle",
+                    "seed": 1001,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "go-split",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 18.01 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 18.01,
+                      "after": 20.73,
+                      "threshold": 18,
+                      "side": "below",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 3.05,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 4.92 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 4.92,
+                      "after": 3.84,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 33,
+                  "levelDeclarations": 33,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "random",
+                    "seed": 1001,
+                    "steps": 11
+                  }
+                },
+                {
+                  "id": "hold",
+                  "crossed": [],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 22.57 Target 18–",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 22.57,
+                      "after": 26.52,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 1 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 1,
+                      "after": 1,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 9.96 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 9.96,
+                      "after": 9.96,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 30,
+                  "levelDeclarations": 30,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "reading",
+                      "text": "Backlog hit the emergency ceiling."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1001,
+                    "steps": 10
+                  }
+                },
+                {
+                  "id": "add-1",
+                  "crossed": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.52 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.52,
+                      "after": 22.73,
+                      "kind": "threshold",
+                      "side": "above",
+                      "threshold": 22
+                    }
+                  ],
+                  "meterSamples": [
+                    {
+                      "key": "reading",
+                      "name": "Backlog balance 20.52 Target 18–",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 20.52,
+                      "after": 22.73,
+                      "threshold": 22,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "strain",
+                      "name": "Notes-transfer load 3.05 Limit",
+                      "level": "ok",
+                      "warned": false,
+                      "before": 3.05,
+                      "after": 2.71,
+                      "threshold": 4.6,
+                      "side": "above",
+                      "timed": null
+                    },
+                    {
+                      "key": "idle",
+                      "name": "Idle machines 3.84 Limit",
+                      "level": "danger",
+                      "warned": false,
+                      "before": 3.84,
+                      "after": 4.84,
+                      "threshold": 3.2,
+                      "side": "above",
+                      "timed": null
+                    }
+                  ],
+                  "thresholdDeclarations": 33,
+                  "levelDeclarations": 33,
+                  "causes": 1,
+                  "causeWaitMs": 0,
+                  "visibleCauses": [
+                    {
+                      "key": "idle",
+                      "text": "Idle machines stayed above their limit too long."
+                    }
+                  ],
+                  "confirmation": "not sampled",
+                  "run": {
+                    "agent": "misconception",
+                    "seed": 1001,
+                    "steps": 11
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:696618e444c7211f25470defeb7d2730a64ae35176d8a35f3710c866a4a916cb",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 2,
+    "buildDigest": "sha256:696618e444c7211f25470defeb7d2730a64ae35176d8a35f3710c866a4a916cb"
+  },
+  "reportFile": "qa/subsets/ux/verification.json",
+  "savedFullReport": "qa/verification.json"
+}

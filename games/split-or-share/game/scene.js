@@ -283,73 +283,92 @@ function stack(c, p, cx, base, sheets, color) {
   }
 }
 
-function deskWorld(c, { S, config, p, time, age, actionId }) {
+function deskWorld(c, { S, config, p, time, age, actionId, portrait, HH = H }) {
   const flash = Math.max(0, 1 - age / 570);
   const N = config.instrument.max;
   const x0 = 46, step = 56.5, y = 196;
-  box(c, 0, 0, W, H, p.sky);
-  for (let ly = 26; ly < H; ly += 26) path(c, [[0, ly], [W, ly]], null, blend(p.sky, p.mid, .22), 1);
-  box(c, 0, 258, W, H - 258, blend(p.ground, p.sky, .35));
-  path(c, [[0, 258], [W, 258]], null, p.ink, 3);
+  const per = portrait ? N / 2 : N;
+  const rowY = portrait ? [HH * .36, HH * .66] : [y];
+  const k = portrait ? 1.7 : 1;
+  const at = (i) => portrait ? { x: 52 + (i % per) * 118, y: rowY[Math.floor(i / per)] } : { x: x0 + i * step, y };
+  box(c, 0, 0, W, HH, p.sky);
+  for (let ly = 26; ly < HH; ly += 26) path(c, [[0, ly], [W, ly]], null, blend(p.sky, p.mid, .22), 1);
+  if (!portrait) { box(c, 0, 258, W, H - 258, blend(p.ground, p.sky, .35));
+  path(c, [[0, 258], [W, 258]], null, p.ink, 3); }
   const shared = S.mode === 'share';
   const landed = Math.round(Math.max(0, Math.min(N, shared ? S.ready : S.landed ?? S.ready)));
   const set = Math.round(S.instrument);
   for (let i = 0; i < N; i++) {
-    const x = x0 + i * step;
+    const { x: dx, y: dy } = at(i);
     const role = shared ? 'both' : i < landed ? 'read' : 'write';
     const between = !shared && i >= Math.min(landed, set) && i < Math.max(landed, set);
-    desk(c, p, x, y, between ? (set > landed ? 'read' : 'write') : role, between, i === landed - 1 ? flash : 0, time);
+    c.save(); c.translate(dx, dy); c.scale(k, k);
+    desk(c, p, 0, 0, between ? (set > landed ? 'read' : 'write') : role, between, i === landed - 1 ? flash : 0, time);
+    c.restore();
   }
   // Labels
-  c.fillStyle = p.ink; c.font = '600 21px "IBM Plex Sans Condensed", sans-serif';
-  c.fillText(shared ? 'SHARED: every desk reads and writes' : 'READ', x0, 288);
-  if (!shared) { c.textAlign = 'right'; c.fillText('WRITE', x0 + (N - 1) * step + 42, 288); c.textAlign = 'left'; }
+  const fs = portrait ? 30 : 21, ly = portrait ? HH - 124 : 288;
+  c.fillStyle = p.ink; c.font = `600 ${fs}px "IBM Plex Sans Condensed", sans-serif`;
+  if (portrait) {
+    if (shared) c.fillText('SHARED: every desk does both', 40, ly);
+    else { box(c, 40, ly - 22, 24, 24, p.accent, p.ink, 2); c.fillText('READ', 72, ly); box(c, 190, ly - 22, 24, 24, p.night, p.ink, 2); c.fillText('WRITE', 222, ly); }
+  } else {
+    c.fillText(shared ? 'SHARED: every desk reads and writes' : 'READ', x0, ly);
+    if (!shared) { c.textAlign = 'right'; c.fillText('WRITE', x0 + (N - 1) * step + 42, ly); c.textAlign = 'left'; }
+  }
   // Backlog stacks: positive leans to the reader desks, negative to the writer desks.
   const lean = S.reading - config.dynamics.target;
-  stack(c, p, x0 + Math.max(landed, 1) * step / 2 - 10, y - 34, Math.min(7, Math.max(1, Math.round(1 + Math.max(0, lean)))), lean > S.tolerance ? p.danger : p.ink);
-  stack(c, p, x0 + (landed + N) * step / 2 - 10, y - 34, Math.min(7, Math.max(1, Math.round(1 + Math.max(0, -lean)))), -lean > S.tolerance ? p.danger : p.ink);
+  const readerStack = portrait ? { x: 380, y: rowY[0] - 70 } : { x: x0 + Math.max(landed, 1) * step / 2 - 10, y: y - 34 };
+  const writerStack = portrait ? { x: 380, y: rowY[1] - 70 } : { x: x0 + (landed + N) * step / 2 - 10, y: y - 34 };
+  stack(c, p, readerStack.x, readerStack.y, Math.min(7, Math.max(1, Math.round(1 + Math.max(0, lean)))), lean > S.tolerance ? p.danger : p.ink);
+  stack(c, p, writerStack.x, writerStack.y, Math.min(7, Math.max(1, Math.round(1 + Math.max(0, -lean)))), -lean > S.tolerance ? p.danger : p.ink);
   // Notes belt between the groups: more dots and a heavier line when the link is loaded.
-  const by = 112, load = Math.min(1.6, S.strain / S.strainCap);
+  const by = portrait ? 150 : 112, load = Math.min(1.6, S.strain / S.strainCap);
   path(c, [[60, by], [700, by]], null, p.ink, 6 + load * 5);
   path(c, [[60, by], [700, by]], null, S.strain > S.strainCap ? p.danger : blend(p.surface, p.mid, .4), 3 + load * 4);
   if (!shared) {
     const dots = Math.round(3 + load * 9);
     for (let i = 0; i < dots; i++) box(c, 60 + ((i / dots + time * .14) % 1) * 630, by - 7, 12, 9, p.surface, p.ink, 1.5);
   }
-  c.fillStyle = p.ink; c.font = '600 19px "IBM Plex Sans Condensed", sans-serif';
+  c.fillStyle = p.ink; c.font = `600 ${portrait ? 28 : 19}px "IBM Plex Sans Condensed", sans-serif`;
   c.fillText(shared ? 'NO NOTES TO MOVE' : 'NOTES: READER → WRITER', 60, by - 16);
   // Idle machines: hollow rings, one per idle machine.
-  for (let i = 0; i < Math.round(S.idle); i++) disc(c, 352 + i * 20, 282, 7, null, S.idle > S.idleCap ? p.danger : p.ink, 2);
-  c.fillStyle = p.ink; c.font = '600 19px "IBM Plex Sans Condensed", sans-serif';
-  c.textAlign = 'right'; c.fillText('IDLE', 336, 289); c.textAlign = 'left';
+  const ix = portrait ? 520 : 352, iy = portrait ? ly - 8 : 282;
+  for (let i = 0; i < Math.round(S.idle); i++) disc(c, ix + i * (portrait ? 26 : 20), iy, portrait ? 10 : 7, null, S.idle > S.idleCap ? p.danger : p.ink, 2);
+  c.fillStyle = p.ink; c.font = `600 ${fs}px "IBM Plex Sans Condensed", sans-serif`;
+  c.textAlign = 'right'; c.fillText('IDLE', ix - 16, iy + 7); c.textAlign = 'left';
   // Role changes in transit: small chips at the top.
   const delays = config.dynamics.lag.map(({ turns }) => turns), last = delays.at(-1);
   for (let i = 0; i <= last; i++) {
     const order = S.orders.find(({ period }) => S.period - period === i);
     const x = 580 + (last - i) * 38;
-    box(c, x, 82, 30, 24, order ? (delays.includes(i) ? p.danger : p.accent) : blend(p.sky, p.mid, .3), p.ink, 2);
-    if (order) { c.fillStyle = p.surface; c.font = '600 14px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText(order.move > 0 ? '+' + order.move : String(order.move).replace('-', '−'), x + 15, 99); c.textAlign = 'left'; }
+    box(c, x, portrait ? 98 : 82, 30, 24, order ? (delays.includes(i) ? p.danger : p.accent) : blend(p.sky, p.mid, .3), p.ink, 2);
+    if (order) { c.fillStyle = p.surface; c.font = '600 14px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText(order.move > 0 ? '+' + order.move : String(order.move).replace('-', '−'), x + 15, portrait ? 115 : 99); c.textAlign = 'left'; }
   }
-  if (S.outcome) box(c, 0, H - 12, W, 12, S.outcome === 'won' ? p.success : p.danger);
+  if (S.outcome) box(c, 0, HH - 12, W, 12, S.outcome === 'won' ? p.success : p.danger);
 }
 
 function world(c, options) { deskWorld(c, options); }
 
-export function paint(c, options) {
+export function paint(c, opts) {
+  let options = opts;
   const { w, h, theme } = options;
   if (!options.S || !w || !h) return;
   c.save();
   const docked = w >= 900 && h >= 560;
   // Docked: the scene sits in the free area left of the readouts and above the controls.
   const area = docked ? { x: 24, y: 218, w: w - 24 - 372, h: h - 218 - 268 } : { x: 0, y: 0, w, h };
-  const s = Math.min(area.w / W, area.h / H);
+  const portrait = !docked && w / h < 1;
+  const s = portrait ? w / W : Math.min(area.w / W, area.h / H);
+  const HH = portrait ? h / s : H;
   const ox = area.x + (area.w - W * s) / 2;
-  const oy = area.y + (area.h - H * s) / 2;
+  const oy = portrait ? 0 : area.y + (area.h - H * s) / 2;
   c.fillStyle = options.p.sky;
   c.fillRect(0, 0, w, h);
   c.translate(ox, oy);
   c.scale(s, s);
-  c.beginPath(); c.rect(0, 0, W, H); c.clip();
+  c.beginPath(); c.rect(0, 0, W, HH); c.clip();
+  options = { ...options, portrait, HH };
   if (theme.texture === 'pixel') {
     pixelContext.setTransform(.25, 0, 0, .25, 0, 0);
     world(pixelContext, options);

@@ -153,7 +153,7 @@ button, .ga-tutorial__controls button, #queue-title, .gauge > :first-child, #ins
   :root { --tutorial-top: 96px; }
 }
 @media (max-width: 690px) {
-  #site { min-height: clamp(232px, 64vw, 262px); }
+  #site { min-height: 52dvh; }
 }
 
 .subtitle { font-family: var(--ga-font-label); font-size: 18px; color: var(--ga-ink); opacity: .8; margin-top: 2px; }
