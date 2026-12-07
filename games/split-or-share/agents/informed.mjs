@@ -1,24 +1,11 @@
-// The baseline reads the operator's public board. It never reads a task seed or hidden incidents.
-const moves = new Map([['cut-50', -0.5], ['cut-25', -0.25], ['hold', 0], ['hike-25', 0.25], ['hike-50', 0.5]]);
+// The baseline reads only the public board: it never reads a task seed or hidden traffic.
+const moves = new Map([['cut-2', -2], ['cut-1', -1], ['hold', 0], ['add-1', 1], ['add-2', 2]]);
 
 export function act({ observation: o, legal }) {
-  const queued = o.pipe.reduce((sum, move) => sum + move, 0);
-  const core = o.core + 0.2 * (o.expectations - o.core) + 0.25 * o.activity - 0.15 * queued;
-  const prescription = o.neutral + 1.5 * (core - o.target) + 0.5 * (o.activity - 0.8 * queued);
-  const need = prescription - o.instrument;
-  if (o.stage === 'press') {
-    if (need >= 0.25) return 'say-tighten';
-    if (need <= -0.25) return 'say-ease';
-    return 'say-steady';
-  }
-
-  const candidates = legal.filter(({ id }) => {
-    const move = moves.get(id);
-    return !(o.promise === 'tighten' && move < 0) && !(o.promise === 'ease' && move > 0);
-  });
-  return candidates.reduce((best, { id }) => {
-    const move = moves.get(id);
-    const bestMove = moves.get(best);
-    return Math.abs(need - move) < Math.abs(need - bestMove) ? id : best;
-  }, 'hold');
+  const need = o.neutral - o.instrument;
+  const toward = () => legal.map(({ id }) => id).filter((id) => moves.has(id))
+    .reduce((best, id) => Math.abs(need - moves.get(id)) < Math.abs(need - moves.get(best)) ? id : best, 'hold');
+  if (o.mode === 'split') return o.idle > o.idleCap * 0.75 ? 'go-share' : toward();
+  if (o.mix >= 0.55 && Math.abs(o.landed - o.neutral) <= o.idleCap * 0.8) return 'go-split';
+  return toward();
 }

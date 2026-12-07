@@ -22,7 +22,7 @@
   --ga-space-xs: 5px;
   --ga-space-sm: 10px;
   --ga-space-md: 15px;
-  --ga-space-lg: 26px;
+  --ga-space-lg: 18px;
   --ga-space-xl: 40px;
   --ga-radius-action: 2px;
   --ga-radius-edge: 2px;
@@ -50,5 +50,5 @@
   --ga-font-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --ga-font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --ga-weight: 400;
-  --ga-type-display: 48px; --ga-type-label: 17px; --ga-type-readable: 17px;
+  --ga-type-display: 38px; --ga-type-label: 17px; --ga-type-readable: 17px;
 }

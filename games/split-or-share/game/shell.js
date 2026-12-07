@@ -40,7 +40,7 @@ function contrast(a, b) {
 }
 document.documentElement.toggleAttribute('data-light-page-ink', contrast(palette.surface, palette.sky) > contrast(palette.ink, palette.sky));
 const tables = {};
-let lang = query.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+const lang = 'en';
 let sound = false;
 let paused = false;
 let dirty = true;
@@ -72,7 +72,7 @@ function act(id) {
     Boolean(document.activeElement.closest('#objects'));
   if (!G.step(id)) return;
   if (sound) {
-    const failed = G.status() === 'lost' || kernel.S.events.some(({ kind }) => kind === 'broken');
+    const failed = G.status() === 'lost';
     playCue(G.status() === 'won' ? 'won' : failed ? 'miss' : 'good', theme.texture === 'pixel' ? 'square' : 'triangle');
   }
 }
@@ -86,20 +86,20 @@ function control(action, primary) {
   if (primary) button.dataset.primary = '';
   const isOrder = Object.hasOwn(rules.moves, id);
   const symbol = isOrder ? (rules.moves[id] < 0 ? '◀' : rules.moves[id] > 0 ? '▶' : '◆') :
-    ({ 'say-tighten': '↑', 'say-steady': '→', 'say-ease': '↓', 'no-comment': '○' })[id];
+    (id === 'go-share' ? '⇄' : '┃');
   put(button, 'span', symbol, 'symbol').setAttribute('aria-hidden', 'true');
   put(button, 'span', label);
   button.addEventListener('click', () => act(id));
 }
 
-function gauge(key, label, value, target, limit, danger, kind) {
+function gauge(key, label, value, target, limit, danger, kind, below = false) {
   const gauge = $(key);
   gauge.replaceChildren();
   gauge.dataset.gaMeter = kind;
   gauge.dataset.gaMeterLabel = label;
   gauge.dataset.gaLevel = danger ? 'danger' : 'ok';
   gauge.dataset.gaThreshold = limit;
-  gauge.dataset.gaFail = kind === 'trust' ? 'below' : 'above';
+  gauge.dataset.gaFail = below ? 'below' : 'above';
   put(gauge, 'span', label, 'gauge-name');
   put(gauge, 'strong', number(value), 'gauge-value');
   put(gauge, 'span', target, 'gauge-target');
@@ -119,8 +119,7 @@ function drawQueue(S) {
   }
   set('#queue-title', t('pipeline'));
   $('#queue-title').title = t('pipelineHelp');
-  const lastSignal = S.promise ?? (S.stage === 'press' ? S.lastGuidance : null);
-  set('#promise', lastSignal ? t('promise', { direction: t(lastSignal) }) : t('noPromise'));
+
 }
 
 function render() {
@@ -134,7 +133,6 @@ function render() {
   document.title = language.title;
   set('#mast h1', language.title);
   set('.goal', t('goal'));
-  set('#locale', t('language'));
   set('#sound', t(sound ? 'mute' : 'sound'));
   $('#sound').setAttribute('aria-pressed', String(sound));
   set('#pause', t('pause'));
@@ -144,28 +142,28 @@ function render() {
   set('#site-name', t('site'));
   set('#period', t('period', S));
   set('#notice', t('notice'));
-  set('#incident', language.news[S.news]);
+  set('#incident', language.news[S.news] + (S.ahead !== S.news && !S.outcome ? ' ' + t('ahead', { what: language.news[S.ahead] }) : ''));
 
-  const strain = rules.strain(S.activity);
+  const strain = S.strain;
+  const lowSide = S.reading < target;
   gauge('#heat', t('reading'), S.reading, t('target', { low: number(target - S.tolerance),
-    high: number(target + S.tolerance) }), target + S.tolerance, !inBand(S.reading, S), 'reading');
+    high: number(target + S.tolerance) }), lowSide ? target - S.tolerance : target + S.tolerance, !inBand(S.reading, S), 'reading', lowSide);
   gauge('#load', t('strain'), strain, t('strainCap', { strainCap: number(S.strainCap) }), S.strainCap, strain > S.strainCap, 'strain');
-  gauge('#trust', t('trust'), S.credibility, t('trustFloor', S), S.trustFloor, S.credibility < S.trustFloor, 'trust');
+  gauge('#idle', t('idle'), S.idle, t('idleCap', S), S.idleCap, S.idle > S.idleCap, 'idle');
   const forecast = S.review ?? rules.forecast(S);
   set('#forecast-title', t('forecast', { turns: reviewTurns }));
-  set('#forecast-values', number(forecast.reading) + ' / ' + number(forecast.strain));
-  $('#forecast-values').title = t('reading') + ' / ' + t('strain');
-  $('#forecast-values').dataset.tone = !inBand(forecast.reading, S) || forecast.strain > S.strainCap ? 'danger' : 'safe';
+  set('#forecast-values', number(forecast.reading) + ' / ' + number(forecast.strain) + ' / ' + number(forecast.idle));
+  $('#forecast-values').title = t('reading') + ' / ' + t('strain') + ' / ' + t('idle');
+  $('#forecast-values').dataset.tone = !inBand(forecast.reading, S) || forecast.strain > S.strainCap || forecast.idle > S.idleCap ? 'danger' : 'safe';
   set('#forecast-hint', t('forecastHint'));
 
-  set('#instruction', t(S.stage));
+  set('#instruction', t('decide') + ' · ' + t('mode.' + S.mode));
   set('#instrument-name', t('instrument'));
   set('#instrument-value', number(S.instrument));
-  const trustEvent = S.events.find(({ kind }) => ['kept', 'broken', 'surprise'].includes(kind));
-  const feedback = trustEvent ? t(trustEvent.kind, { points: Math.abs(config.guidance.promiseTrust[trustEvent.kind]) }) :
-    S.turn === 0 ? ' ' : t(S.stage === 'press' ? 'order' : 'settled', { instrument: number(S.instrument), reading: number(S.reading) });
+  const feedback = S.turn === 0 ? '\u00a0' : S.lastAction in rules.modes ?
+    t('switched', { mode: t('mode.' + S.mode) }) : t('settled', { instrument: number(S.instrument), reading: number(S.reading) });
   set('#feedback', feedback);
-  $('#feedback').dataset.tone = trustEvent?.kind === 'broken' ? 'danger' : '';
+  $('#feedback').dataset.tone = '';
   drawQueue(S);
 
   objects.replaceChildren();
@@ -179,9 +177,9 @@ function render() {
   if (!live) {
     const result = rules.env.verify(S);
     set('#result-title', t(status === 'won' ? 'success' : 'failure'));
-    set('#end [data-ga-cause]', t(S.cause === 'trust' ? 'trustLoss' : S.cause));
+    set('#end [data-ga-cause]', t(S.cause === 'idle' ? 'idle_end' : S.cause));
     $('#end [data-ga-cause]').dataset.gaCause = ['strain', 'shutdown'].includes(S.cause) ? 'strain' :
-      ['trust', 'doubt'].includes(S.cause) ? 'trust' : 'reading';
+      ['idle', 'stranded'].includes(S.cause) ? 'idle' : 'reading';
     set('#end .recap', t('final') + ' · ' + number(S.reading) + (S.review ? ' → ' + number(S.review.reading) : ''));
     set('#restart', t('restart'));
     set('#tally', t('score', { score: number(result.score) }));
@@ -269,13 +267,6 @@ function restart() {
 $('#pause').onclick = () => pause(true);
 $('#resume').onclick = () => pause(false);
 $('#restart').onclick = $('#reset').onclick = restart;
-$('#locale').onclick = () => {
-  lang = lang === 'en' ? 'zh-CN' : 'en';
-  query.set('lang', lang);
-  history.replaceState(null, '', '?' + query);
-  render();
-  guidance?.setStrings(tables[lang]);
-};
 $('#sound').onclick = () => {
   sound = !sound;
   if (sound) playCue('good', theme.texture === 'pixel' ? 'square' : 'triangle');
@@ -286,7 +277,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 try {
-  await Promise.all(['en', 'zh-CN'].map(async (locale) => {
+  await Promise.all(['en'].map(async (locale) => {
     const response = await fetch('./i18n/' + locale + '.json');
     if (!response.ok) throw new Error('Locale could not load: ' + locale);
     tables[locale] = await response.json();

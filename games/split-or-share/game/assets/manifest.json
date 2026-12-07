@@ -115,6 +115,71 @@
         "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
         "at": "2026-12-06T23:07:08.978Z"
       }
+    },
+    {
+      "path": "kit-fonts/fraunces-normal-ukD16Tqj.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fonts.google.com/specimen/Fraunces",
+        "author": "Fraunces project authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "signal-desk-ui kit font copied from site/sd-kit/fraunces-normal-ukD16Tqj.woff2",
+        "sha256": "7f9d191d999336d3b9790afa72e1358e50a13b06d4f289341e92a311967a80f9",
+        "at": "2026-12-07T01:00:00.000Z"
+      }
+    },
+    {
+      "path": "kit-fonts/plex-condensed-500-BqaLkUoX.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/IBM/plex",
+        "author": "IBM Plex Sans Condensed project authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "signal-desk-ui kit font copied from site/sd-kit/plex-condensed-500-BqaLkUoX.woff2",
+        "sha256": "e3b4fd97fd20bc70fda66d8d5f0745d8d6958068a024cb4724bbc1ffb6cbc183",
+        "at": "2026-12-07T01:00:00.000Z"
+      }
+    },
+    {
+      "path": "kit-fonts/plex-condensed-600-CRd5VyFf.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/IBM/plex",
+        "author": "IBM Plex Sans Condensed project authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "signal-desk-ui kit font copied from site/sd-kit/plex-condensed-600-CRd5VyFf.woff2",
+        "sha256": "3d72a0923c5830358b0a8e25b258aecadbecbf542b6ee9a25f387803e37d56b9",
+        "at": "2026-12-07T01:00:00.000Z"
+      }
+    },
+    {
+      "path": "kit-fonts/plex-mono-500-DSY6xOcd.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/IBM/plex",
+        "author": "IBM Plex Mono project authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "signal-desk-ui kit font copied from site/sd-kit/plex-mono-500-DSY6xOcd.woff2",
+        "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+        "at": "2026-12-07T01:00:00.000Z"
+      }
+    },
+    {
+      "path": "kit-fonts/source-serif-4-BpEBLj1O.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/adobe-fonts/source-serif",
+        "author": "Source Serif 4 project authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "signal-desk-ui kit font copied from site/sd-kit/source-serif-4-BpEBLj1O.woff2",
+        "sha256": "f2ea9c12d2fe9bd3a9589b02ad2c0909da88f30938c91adc838c4f4098f9f9e0",
+        "at": "2026-12-07T01:00:00.000Z"
+      }
     }
   ]
 }

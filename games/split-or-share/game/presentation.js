@@ -1,10 +1,10 @@
 export default {
   "theme": {
-    "scene": "orchard",
+    "scene": "desks",
     "instrument": "rotor",
     "signal": "flag",
     "texture": "flat",
-    "camera": "Cutaway across orchard beds, roof vents and an exposed air duct."
+    "camera": "Front view of one row of desks: reader desks on the left, writer desks on the right, a notes belt between them."
   },
   "manifest": {
     "id": "split-or-share",
@@ -17,17 +17,22 @@ export default {
           "period": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 12
+            "maximum": 16
           },
           "periods": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 12
+            "maximum": 16
           },
           "stage": {
             "enum": [
-              "decide",
-              "press"
+              "decide"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "split",
+              "share"
             ]
           },
           "instrument": {
@@ -35,17 +40,37 @@ export default {
             "minimum": 0,
             "maximum": 12
           },
-          "reading": {
+          "ready": {
             "type": "number"
           },
-          "core": {
+          "landed": {
+            "type": "number"
+          },
+          "mix": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reading": {
             "type": "number"
           },
           "strain": {
             "type": "number"
           },
-          "expectations": {
+          "idle": {
             "type": "number"
+          },
+          "news": {
+            "type": "string"
+          },
+          "ahead": {
+            "type": "string"
+          },
+          "pipe": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           },
           "tolerance": {
             "type": "number"
@@ -53,53 +78,14 @@ export default {
           "target": {
             "type": "number"
           },
-          "strainTarget": {
-            "type": "number"
-          },
           "strainCap": {
             "type": "number"
           },
-          "trustFloor": {
+          "idleCap": {
             "type": "number"
           },
           "neutral": {
             "type": "number"
-          },
-          "activity": {
-            "type": "number"
-          },
-          "credibility": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "promise": {
-            "enum": [
-              "none",
-              "tighten",
-              "steady",
-              "ease"
-            ]
-          },
-          "news": {
-            "enum": [
-              "open",
-              "quiet",
-              "sunbreak",
-              "warm-roof",
-              "delivery",
-              "delivery-late",
-              "cold-front"
-            ]
-          },
-          "pipe": {
-            "type": "array",
-            "items": {
-              "type": "number",
-              "minimum": -0.5,
-              "maximum": 0.5
-            },
-            "maxItems": 4
           },
           "projection": {
             "type": "object",
@@ -109,21 +95,49 @@ export default {
               },
               "strain": {
                 "type": "number"
+              },
+              "idle": {
+                "type": "number"
               }
-            }
+            },
+            "required": [
+              "reading",
+              "strain",
+              "idle"
+            ]
           }
-        }
+        },
+        "required": [
+          "period",
+          "periods",
+          "stage",
+          "mode",
+          "instrument",
+          "ready",
+          "landed",
+          "mix",
+          "reading",
+          "strain",
+          "idle",
+          "news",
+          "ahead",
+          "pipe",
+          "tolerance",
+          "target",
+          "strainCap",
+          "idleCap",
+          "neutral",
+          "projection"
+        ]
       },
       "actionSpace": {
-        "cut-50": {},
-        "cut-25": {},
+        "cut-2": {},
+        "cut-1": {},
         "hold": {},
-        "hike-25": {},
-        "hike-50": {},
-        "say-tighten": {},
-        "say-steady": {},
-        "say-ease": {},
-        "no-comment": {}
+        "add-1": {},
+        "add-2": {},
+        "go-share": {},
+        "go-split": {}
       },
       "seats": {
         "mode": "turn",
@@ -159,18 +173,18 @@ export default {
       },
       "capabilities": [
         {
-          "id": "lagged-stabilisation",
-          "description": "Read the delayed instrument effects and steer the site inside the handover limits.",
+          "id": "split-or-share",
+          "description": "Match reader and writer machines to the traffic mix, knowing role changes land late.",
           "eval": {
             "split": "heldout",
             "scenario": "solo",
             "metrics": [
               "success",
               "score",
-              "credibility"
+              "idle"
             ]
           },
-          "leakCheck": "Change future incidents, seed and RNG without changing the public view."
+          "leakCheck": "Change future traffic, seed and RNG without changing the public view."
         }
       ]
     }
@@ -180,12 +194,12 @@ export default {
     "goal": "goal",
     "steps": [
       {
-        "action": "hike-25",
+        "action": "add-1",
         "prompt": "first",
         "confirm": "confirm"
       },
       {
-        "action": "say-tighten",
+        "action": "add-1",
         "prompt": "next",
         "confirm": "openingDone"
       }

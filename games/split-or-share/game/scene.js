@@ -263,29 +263,77 @@ function pipe(c, p, S, config, time, orderPulse, settlement) {
   }
 }
 
-function world(c, { S, config, theme, p, time, age, actionId }) {
-  const diff = S.reading - config.dynamics.target;
-  const heat = Math.max(0, Math.min(1, .32 + diff * .14));
-  const flash = Math.max(0, 1 - age / 570);
-  const orderPulse = Object.hasOwn(window.GAME_RULES.moves, actionId) ? flash : 0;
-  const settlement = Object.hasOwn(window.GAME_RULES.statements, actionId) ? flash : 0;
-  sites[theme.scene](c, p, heat, time);
-  if (theme.texture === 'hatch' && theme.scene !== 'kiln') {
-    for (let x = 5; x < W; x += 12) {
-      path(c, [[x, 321], [x + 17, 301]], null, blend(p.ink, p.surface, .67), 1);
-    }
-  }
-  pipe(c, p, S, config, time, orderPulse, settlement);
-  worker(c, p, 151, 306, true, time, orderPulse * 12);
-  worker(c, p, 708, 303, false, time, settlement * 16);
-  device(c, p, theme.instrument, S.instrument, time, orderPulse);
-  signal(c, p, theme.signal, settlement, S.lastGuidance);
-  if (S.outcome) {
-    const color = S.outcome === 'won' ? p.success : p.danger;
-    box(c, 0, H - 12, W, 12, color);
-    disc(c, 675, 183, 11, color, p.surface);
+function desk(c, p, x, y, role, ghost, flash, time = 0) {
+  // A desk seen from the front: a top slab, two legs and a small screen.
+  const top = role === 'read' ? p.accent : role === 'write' ? p.night : null;
+  c.setLineDash(ghost ? [4, 3] : []);
+  if (top) box(c, x, y, 42, 12, top, p.ink, 2);
+  else { box(c, x, y, 21, 12, p.accent, p.ink, 2); box(c, x + 21, y, 21, 12, p.night, p.ink, 2); }
+  c.setLineDash([]);
+  path(c, [[x + 5, y + 12], [x + 5, y + 46]], null, p.ink, 3);
+  path(c, [[x + 37, y + 12], [x + 37, y + 46]], null, p.ink, 3);
+  box(c, x + 11, y - 22 - flash * 4, 20, 17, blend(p.surface, p.sky, .4), p.ink, 2);
+  path(c, [[x + 15, y - 14 - flash * 4], [x + 15 + 6 + 6 * Math.sin(time * 4 + x), y - 14 - flash * 4]], null, top ?? p.mid, 2);
+}
+
+function stack(c, p, cx, base, sheets, color) {
+  for (let i = 0; i < sheets; i++) {
+    const y = base - 6 - i * 7;
+    box(c, cx - 22 + (i % 2) * 3, y, 44, 5, p.surface, color, 1.5);
   }
 }
+
+function deskWorld(c, { S, config, p, time, age, actionId }) {
+  const flash = Math.max(0, 1 - age / 570);
+  const N = config.instrument.max;
+  const x0 = 46, step = 56.5, y = 196;
+  box(c, 0, 0, W, H, p.sky);
+  for (let ly = 26; ly < H; ly += 26) path(c, [[0, ly], [W, ly]], null, blend(p.sky, p.mid, .22), 1);
+  box(c, 0, 258, W, H - 258, blend(p.ground, p.sky, .35));
+  path(c, [[0, 258], [W, 258]], null, p.ink, 3);
+  const shared = S.mode === 'share';
+  const landed = Math.round(Math.max(0, Math.min(N, shared ? S.ready : S.landed ?? S.ready)));
+  const set = Math.round(S.instrument);
+  for (let i = 0; i < N; i++) {
+    const x = x0 + i * step;
+    const role = shared ? 'both' : i < landed ? 'read' : 'write';
+    const between = !shared && i >= Math.min(landed, set) && i < Math.max(landed, set);
+    desk(c, p, x, y, between ? (set > landed ? 'read' : 'write') : role, between, i === landed - 1 ? flash : 0, time);
+  }
+  // Labels
+  c.fillStyle = p.ink; c.font = '600 21px "IBM Plex Sans Condensed", sans-serif';
+  c.fillText(shared ? 'SHARED: every desk reads and writes' : 'READ', x0, 288);
+  if (!shared) { c.textAlign = 'right'; c.fillText('WRITE', x0 + (N - 1) * step + 42, 288); c.textAlign = 'left'; }
+  // Backlog stacks: positive leans to the reader desks, negative to the writer desks.
+  const lean = S.reading - config.dynamics.target;
+  stack(c, p, x0 + Math.max(landed, 1) * step / 2 - 10, y - 34, Math.min(7, Math.max(1, Math.round(1 + Math.max(0, lean)))), lean > S.tolerance ? p.danger : p.ink);
+  stack(c, p, x0 + (landed + N) * step / 2 - 10, y - 34, Math.min(7, Math.max(1, Math.round(1 + Math.max(0, -lean)))), -lean > S.tolerance ? p.danger : p.ink);
+  // Notes belt between the groups: more dots and a heavier line when the link is loaded.
+  const by = 112, load = Math.min(1.6, S.strain / S.strainCap);
+  path(c, [[60, by], [700, by]], null, p.ink, 6 + load * 5);
+  path(c, [[60, by], [700, by]], null, S.strain > S.strainCap ? p.danger : blend(p.surface, p.mid, .4), 3 + load * 4);
+  if (!shared) {
+    const dots = Math.round(3 + load * 9);
+    for (let i = 0; i < dots; i++) box(c, 60 + ((i / dots + time * .14) % 1) * 630, by - 7, 12, 9, p.surface, p.ink, 1.5);
+  }
+  c.fillStyle = p.ink; c.font = '600 19px "IBM Plex Sans Condensed", sans-serif';
+  c.fillText(shared ? 'NO NOTES TO MOVE' : 'NOTES: READER → WRITER', 60, by - 16);
+  // Idle machines: hollow rings, one per idle machine.
+  for (let i = 0; i < Math.round(S.idle); i++) disc(c, 352 + i * 20, 282, 7, null, S.idle > S.idleCap ? p.danger : p.ink, 2);
+  c.fillStyle = p.ink; c.font = '600 19px "IBM Plex Sans Condensed", sans-serif';
+  c.textAlign = 'right'; c.fillText('IDLE', 336, 289); c.textAlign = 'left';
+  // Role changes in transit: small chips at the top.
+  const delays = config.dynamics.lag.map(({ turns }) => turns), last = delays.at(-1);
+  for (let i = 0; i <= last; i++) {
+    const order = S.orders.find(({ period }) => S.period - period === i);
+    const x = 580 + (last - i) * 38;
+    box(c, x, 82, 30, 24, order ? (delays.includes(i) ? p.danger : p.accent) : blend(p.sky, p.mid, .3), p.ink, 2);
+    if (order) { c.fillStyle = p.surface; c.font = '600 14px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText(order.move > 0 ? '+' + order.move : String(order.move).replace('-', '−'), x + 15, 99); c.textAlign = 'left'; }
+  }
+  if (S.outcome) box(c, 0, H - 12, W, 12, S.outcome === 'won' ? p.success : p.danger);
+}
+
+function world(c, options) { deskWorld(c, options); }
 
 export function paint(c, options) {
   const { w, h, theme } = options;

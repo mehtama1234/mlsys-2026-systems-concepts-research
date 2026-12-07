@@ -1,0 +1,22 @@
+{
+ "seed": 1000,
+ "status": "won",
+ "trace": [
+  "go-share",
+  "go-split",
+  "add-2",
+  "add-2",
+  "add-2",
+  "cut-2",
+  "go-share",
+  "cut-1",
+  "cut-2",
+  "cut-1",
+  "go-split",
+  "add-1",
+  "go-share",
+  "cut-1",
+  "cut-2",
+  "hold"
+ ]
+}

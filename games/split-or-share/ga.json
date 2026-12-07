@@ -61,475 +61,78 @@
     }
   },
   "onboarding": {
-    "firstAction": "hike-25"
+    "firstAction": "add-1"
   },
   "anim": {
     "cases": [
       {
-        "id": "opening-cut-25",
+        "id": "opening-cut-1",
         "seed": 1,
         "prefix": [],
-        "action": "cut-25"
+        "action": "cut-1"
       },
       {
-        "id": "opening-hike-25",
+        "id": "opening-add-1",
         "seed": 1,
         "prefix": [],
-        "action": "hike-25"
+        "action": "add-1"
       },
       {
-        "id": "opening-say-tighten",
+        "id": "opening-go-share",
         "seed": 1,
-        "prefix": [
-          "hike-25"
-        ],
-        "action": "say-tighten"
+        "prefix": [],
+        "action": "go-share"
       },
       {
-        "id": "opening-say-steady",
+        "id": "mid-cut-2",
         "seed": 1,
         "prefix": [
-          "hike-25"
+          "add-1",
+          "add-1",
+          "add-1"
         ],
-        "action": "say-steady"
+        "action": "cut-2"
       },
       {
-        "id": "opening-say-ease",
+        "id": "mid-add-2",
         "seed": 1,
         "prefix": [
-          "hike-25"
+          "add-1",
+          "add-1",
+          "add-1"
         ],
-        "action": "say-ease"
+        "action": "add-2"
       },
       {
-        "id": "opening-cut-50",
+        "id": "mid-go-share",
         "seed": 1,
         "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten"
+          "add-1",
+          "add-1",
+          "add-1"
         ],
-        "action": "cut-50"
+        "action": "go-share"
       },
       {
-        "id": "opening-hike-50",
+        "id": "mid-cut-1",
         "seed": 1,
         "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten"
+          "add-1",
+          "add-1",
+          "add-1"
         ],
-        "action": "hike-50"
+        "action": "cut-1"
       },
       {
-        "id": "sunbreak-cut-50",
+        "id": "mid-go-split",
         "seed": 1,
         "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten"
+          "add-1",
+          "add-1",
+          "add-1",
+          "go-share"
         ],
-        "action": "cut-50"
-      },
-      {
-        "id": "sunbreak-cut-25",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten"
-        ],
-        "action": "cut-25"
-      },
-      {
-        "id": "sunbreak-hike-25",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten"
-        ],
-        "action": "hike-25"
-      },
-      {
-        "id": "sunbreak-hike-50",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten"
-        ],
-        "action": "hike-50"
-      },
-      {
-        "id": "sunbreak-say-tighten",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold"
-        ],
-        "action": "say-tighten"
-      },
-      {
-        "id": "sunbreak-say-steady",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold"
-        ],
-        "action": "say-steady"
-      },
-      {
-        "id": "sunbreak-say-ease",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold"
-        ],
-        "action": "say-ease"
-      },
-      {
-        "id": "rush-cut-50",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady"
-        ],
-        "action": "cut-50"
-      },
-      {
-        "id": "rush-cut-25",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady"
-        ],
-        "action": "cut-25"
-      },
-      {
-        "id": "rush-hike-25",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady"
-        ],
-        "action": "hike-25"
-      },
-      {
-        "id": "rush-hike-50",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady"
-        ],
-        "action": "hike-50"
-      },
-      {
-        "id": "rush-say-tighten",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold"
-        ],
-        "action": "say-tighten"
-      },
-      {
-        "id": "rush-say-steady",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold"
-        ],
-        "action": "say-steady"
-      },
-      {
-        "id": "rush-say-ease",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold"
-        ],
-        "action": "say-ease"
-      },
-      {
-        "id": "handover-cut-50",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady"
-        ],
-        "action": "cut-50"
-      },
-      {
-        "id": "handover-cut-25",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady"
-        ],
-        "action": "cut-25"
-      },
-      {
-        "id": "handover-hike-25",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady"
-        ],
-        "action": "hike-25"
-      },
-      {
-        "id": "handover-hike-50",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady"
-        ],
-        "action": "hike-50"
-      },
-      {
-        "id": "handover-say-tighten",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady",
-          "hold"
-        ],
-        "action": "say-tighten"
-      },
-      {
-        "id": "handover-say-steady",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady",
-          "hold"
-        ],
-        "action": "say-steady"
-      },
-      {
-        "id": "handover-say-ease",
-        "seed": 1,
-        "prefix": [
-          "hike-25",
-          "say-tighten",
-          "hike-25",
-          "say-tighten",
-          "hike-50",
-          "say-tighten",
-          "hold",
-          "say-ease",
-          "cut-50",
-          "say-steady",
-          "cut-50",
-          "say-steady",
-          "hold",
-          "say-tighten",
-          "hike-50",
-          "say-ease",
-          "cut-25",
-          "say-steady",
-          "hold"
-        ],
-        "action": "say-ease"
+        "action": "go-split"
       }
     ]
   },
@@ -537,41 +140,21 @@
     "en": {
       "about": [
         "Split or Share",
-        "West orchard"
+        "The serving pool"
       ],
       "goal": [
-        "Bring bed heat into its target band by handover. Keep the beds working and the crew on side."
+        "Keep the reader desks and writer desks in step with the traffic until handover. Role changes arrive late, so plan ahead."
       ],
       "firstAction": [
-        "Raise the fan by +0.25.",
-        "+0.25"
+        "Add a reader desk with “+1 reader”.",
+        "+1 reader"
       ],
       "confirmed": [
-        "Fan order queued. The beds will feel it later."
+        "Role change queued. Machines drain, then switch."
       ],
       "nextAction": [
-        "Signal “Increase next” to the crew.",
-        "Increase next"
-      ]
-    },
-    "zh-CN": {
-      "about": [
-        "果园风房",
-        "西坡果园"
-      ],
-      "goal": [
-        "交班时把苗床温度稳在目标区间内，同时控制苗床负荷，守住班组信任。"
-      ],
-      "firstAction": [
-        "把风机调高 +0.25。",
-        "+0.25"
-      ],
-      "confirmed": [
-        "风机指令已入队，苗床晚几班才会感受到。"
-      ],
-      "nextAction": [
-        "向班组发出「下班调高」信号。",
-        "下班调高"
+        "Add one more with “+1 reader”.",
+        "+1 reader"
       ]
     }
   },
@@ -586,17 +169,22 @@
         "period": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 16
         },
         "periods": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 16
         },
         "stage": {
           "enum": [
-            "decide",
-            "press"
+            "decide"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "split",
+            "share"
           ]
         },
         "instrument": {
@@ -604,17 +192,37 @@
           "minimum": 0,
           "maximum": 12
         },
-        "reading": {
+        "ready": {
           "type": "number"
         },
-        "core": {
+        "landed": {
+          "type": "number"
+        },
+        "mix": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reading": {
           "type": "number"
         },
         "strain": {
           "type": "number"
         },
-        "expectations": {
+        "idle": {
           "type": "number"
+        },
+        "news": {
+          "type": "string"
+        },
+        "ahead": {
+          "type": "string"
+        },
+        "pipe": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
         },
         "tolerance": {
           "type": "number"
@@ -622,53 +230,14 @@
         "target": {
           "type": "number"
         },
-        "strainTarget": {
-          "type": "number"
-        },
         "strainCap": {
           "type": "number"
         },
-        "trustFloor": {
+        "idleCap": {
           "type": "number"
         },
         "neutral": {
           "type": "number"
-        },
-        "activity": {
-          "type": "number"
-        },
-        "credibility": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "promise": {
-          "enum": [
-            "none",
-            "tighten",
-            "steady",
-            "ease"
-          ]
-        },
-        "news": {
-          "enum": [
-            "open",
-            "quiet",
-            "sunbreak",
-            "warm-roof",
-            "delivery",
-            "delivery-late",
-            "cold-front"
-          ]
-        },
-        "pipe": {
-          "type": "array",
-          "items": {
-            "type": "number",
-            "minimum": -0.5,
-            "maximum": 0.5
-          },
-          "maxItems": 4
         },
         "projection": {
           "type": "object",
@@ -678,21 +247,49 @@
             },
             "strain": {
               "type": "number"
+            },
+            "idle": {
+              "type": "number"
             }
-          }
+          },
+          "required": [
+            "reading",
+            "strain",
+            "idle"
+          ]
         }
-      }
+      },
+      "required": [
+        "period",
+        "periods",
+        "stage",
+        "mode",
+        "instrument",
+        "ready",
+        "landed",
+        "mix",
+        "reading",
+        "strain",
+        "idle",
+        "news",
+        "ahead",
+        "pipe",
+        "tolerance",
+        "target",
+        "strainCap",
+        "idleCap",
+        "neutral",
+        "projection"
+      ]
     },
     "actionSpace": {
-      "cut-50": {},
-      "cut-25": {},
+      "cut-2": {},
+      "cut-1": {},
       "hold": {},
-      "hike-25": {},
-      "hike-50": {},
-      "say-tighten": {},
-      "say-steady": {},
-      "say-ease": {},
-      "no-comment": {}
+      "add-1": {},
+      "add-2": {},
+      "go-share": {},
+      "go-split": {}
     },
     "seats": {
       "mode": "turn",
@@ -728,18 +325,18 @@
     },
     "capabilities": [
       {
-        "id": "lagged-stabilisation",
-        "description": "Read the delayed instrument effects and steer the site inside the handover limits.",
+        "id": "split-or-share",
+        "description": "Match reader and writer machines to the traffic mix, knowing role changes land late.",
         "eval": {
           "split": "heldout",
           "scenario": "solo",
           "metrics": [
             "success",
             "score",
-            "credibility"
+            "idle"
           ]
         },
-        "leakCheck": "Change future incidents, seed and RNG without changing the public view."
+        "leakCheck": "Change future traffic, seed and RNG without changing the public view."
       }
     ]
   },

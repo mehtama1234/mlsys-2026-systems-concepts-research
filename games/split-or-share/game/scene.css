@@ -58,7 +58,7 @@ body { color: var(--page-ink, var(--ga-ink)); background: var(--ga-sky); font-si
 #instrument { align-self: center; display: flex; align-items: baseline; gap: 5px; font-weight: 650; }
 #instrument strong { font-weight: 800; font-variant-numeric: tabular-nums; }
 #feedback { min-height: 1.2em; text-align: end; font-size: 15px; }
-#objects { display: flex; position: static; width: auto; height: auto; align-items: stretch; justify-content: stretch; gap: 6px; }
+#objects { display: flex; position: static; width: auto; height: auto; align-items: stretch; justify-content: stretch; gap: 8px; }
 #objects .target { display: flex; position: relative; translate: none; align-items: center; justify-content: center;
   pointer-events: auto; flex: 1 1 0; width: auto; min-width: 44px; min-height: 52px; gap: 5px; padding: 5px 7px; font-weight: 700;
 }
@@ -119,8 +119,8 @@ body { color: var(--page-ink, var(--ga-ink)); background: var(--ga-sky); font-si
   #instruction { font-size: 16px; }
   #instrument { justify-self: end; line-height: 1.1; font-size: 14px; }
   #feedback { grid-column: 1 / -1; text-align: start; font-size: 14px; }
-  #objects { gap: 4px; }
-  #objects .target { font-size: 14px; gap: 3px; min-height: 47px; padding-inline: 2px; }
+  #objects { gap: 8px; flex-wrap: wrap; }
+  #objects .target { flex: 1 1 28%; font-size: 15px; gap: 3px; min-height: 47px; padding-inline: 4px; }
   #objects .target .symbol { display: none; }
   #queue { margin-top: 7px; gap: 3px 6px; font-size: 13px; }
   #promise { font-size: 13px; margin-inline-start: 0; }
@@ -138,4 +138,3 @@ body { color: var(--page-ink, var(--ga-ink)); background: var(--ga-sky); font-si
 #mast h1 { font-family: var(--ga-font-display); font-weight: 600; letter-spacing: -.02em; }
 button, .ga-tutorial__controls button, #queue-title, .gauge > :first-child, #instrument, #forecast-hint { font-family: var(--ga-font-label); font-weight: 600; }
 .gauge-value, #forecast-values, #period, .queue-chip, #instrument strong { font-family: var(--ga-font-mono); font-weight: 500; }
-#locale { display: none; } /* English-only pilot */

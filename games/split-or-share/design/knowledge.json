@@ -3,13 +3,13 @@
   "rules": [
     {
       "id": "K1",
-      "kind": "concept",
+      "kind": "skill",
       "sourceId": "survey",
       "section": "§1 para 2 (colocation preempts decode; disaggregation removes compute interference)",
       "statement": "Putting long prompt reads and steady word writing on the same machines makes the writing stall when a long prompt arrives; splitting them removes that clash.",
       "misconception": "Sharing machines is always cheaper because nothing sits idle.",
       "verification": "With a long-prompt burst and shared machines, writer pace dips; with a split it does not.",
-      "boundary": "Relative effect only. The source gives no stall size, so the game shows a qualitative dip, not a number.",
+      "boundary": "simplified",
       "sources": [
         {
           "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
@@ -19,17 +19,18 @@
           "file": "signal-desk-ui@432ee91 design/conferences/mlsys-2026/concepts.json",
           "locator": "id split-phases, mechanism (reading is arithmetic-heavy, writing waits on memory)"
         }
-      ]
+      ],
+      "boundaryNote": "Relative effect only. The source gives no stall size, so the game shows a qualitative dip, not a number."
     },
     {
       "id": "K2",
-      "kind": "concept",
+      "kind": "skill",
       "sourceId": "survey",
       "section": "§1 item 1 (Stranded Capacity Under Traffic Drift)",
       "statement": "A fixed reader-to-writer split strands machines when the mix of long prompts to long answers shifts: one side idles while the other queues.",
       "misconception": "Pick the best split once and keep it.",
       "verification": "After the traffic wire flips from long prompts to long answers, an unchanged split shows idle readers and a growing writer queue.",
-      "boundary": "No ratio is claimed as best. Traffic shifts are authored game events, not measured traces. The paper's 'up to 8x' is a best-case figure against a poor ratio; the game does not use it and stays relative.",
+      "boundary": "simplified",
       "sources": [
         {
           "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
@@ -43,49 +44,52 @@
           "file": "raw-material/extracted/beyond-the-buzz-a-pragmatic-take-on-inference-disaggregation.txt",
           "locator": "line 548 (up to 8x goodput, 7x per GPU against a poor prefill:decode ratio; via kit intake.md:75)"
         }
-      ]
+      ],
+      "boundaryNote": "No ratio is claimed as best. Traffic shifts are authored game events, not measured traces. The paper's 'up to 8x' is a best-case figure against a poor ratio; the game does not use it and stays relative."
     },
     {
       "id": "K3",
-      "kind": "concept",
+      "kind": "skill",
       "sourceId": "survey",
       "section": "§1 item 2 (KV-Cache Transfer Ceiling); §2.1 (not a free lunch)",
       "statement": "Splitting means the saved notes (KV cache) must be moved between machines, which uses network bandwidth and adds tail delay.",
       "misconception": "The split is free once the machines are separate.",
       "verification": "Raising the reader share raises notes-transfer load; very long prompts raise it more.",
-      "boundary": "Relative effect. The source gives no gigabyte or latency figures; the lab's constants in labs/lab05 are illustrative and are not used.",
+      "boundary": "simplified",
       "sources": [
         {
           "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
           "locator": "§1 item 2 (KV-Cache Transfer Ceiling); §2.1 (not a free lunch)"
         }
-      ]
+      ],
+      "boundaryNote": "Relative effect. The source gives no gigabyte or latency figures; the lab's constants in labs/lab05 are illustrative and are not used."
     },
     {
       "id": "K4",
-      "kind": "concept",
+      "kind": "skill",
       "sourceId": "survey",
       "section": "§1 item 3 (Cold-Start Autoscaling Wall); §3 Industrial Labs (draining workers between roles)",
       "statement": "Changing a machine's role is not instant: it must drain its work and a fresh replica starts slowly, so a change you order now lands later.",
       "misconception": "A role change takes effect on the next turn.",
       "verification": "The same order moves the split only after the authored delay; a longer delay changes the first affected shift.",
-      "boundary": "Delay length in shifts is a game setting. The source gives no durations.",
+      "boundary": "simplified",
       "sources": [
         {
           "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
           "locator": "§1 item 3 (Cold-Start Autoscaling Wall); §3 Industrial Labs (draining workers between roles)"
         }
-      ]
+      ],
+      "boundaryNote": "Delay length in shifts is a game setting. The source gives no durations."
     },
     {
       "id": "K5",
-      "kind": "concept",
+      "kind": "skill",
       "sourceId": "survey",
       "section": "§3 Industry Production Reality; §2.1 (advantage depends on interference cost, transfer bandwidth, coordination)",
       "statement": "Splitting wins on long-prompt, strict-pace work on larger clusters with fast links; on small clusters, short prompts or fast-changing load, shared machines with chunked reading can give more useful work per dollar.",
       "misconception": "Splitting is the modern answer in every case.",
       "verification": "On the short-prompt, small-pool setting, the shared option scores at least as well as a split.",
-      "boundary": "Qualitative threshold only. The source names conditions but no crossover values.",
+      "boundary": "simplified",
       "sources": [
         {
           "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
@@ -95,23 +99,25 @@
           "file": "signal-desk-ui@432ee91 design/conferences/mlsys-2026/concepts.json",
           "locator": "intake.md:80 (splitting helps most for prefill-heavy traffic and larger models)"
         }
-      ]
+      ],
+      "boundaryNote": "Qualitative threshold only. The source names conditions but no crossover values."
     },
     {
       "id": "K6",
-      "kind": "concept",
+      "kind": "skill",
       "sourceId": "survey",
       "section": "§3 Industrial Labs (elastic role switching); §1 items 1 and 3",
       "statement": "Being able to switch roles on demand (elastic role switching) avoids stranded machines, but only if switching is fast enough to follow the traffic.",
       "misconception": "Elastic switching removes the need to plan ahead.",
       "verification": "Following a traffic flip with a long delay still leaves a stranded window.",
-      "boundary": "Combines two sourced limits; the interaction is the game's authored simplification.",
+      "boundary": "simplified",
       "sources": [
         {
           "file": "research/deep-surveys/pragmatic-inference-disaggregation.md",
           "locator": "§3 Industrial Labs (elastic role switching); §1 items 1 and 3"
         }
-      ]
+      ],
+      "boundaryNote": "Combines two sourced limits; the interaction is the game's authored simplification."
     }
   ],
   "unsourcedTemplateMechanics": [

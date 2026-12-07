@@ -6,33 +6,32 @@
       "kind": "teach",
       "intendedDifficulty": 1,
       "rules": [
-        "K1",
         "K2",
-        "K3"
+        "K4"
       ],
-      "goal": "Read the delayed instrument effects and steer the site inside the handover limits."
+      "goal": "Match reader and writer machines to the traffic, knowing role changes land late."
     },
     {
-      "id": "sunbreak",
+      "id": "burst",
       "kind": "practise",
       "intendedDifficulty": 2,
       "rules": [
         "K1",
-        "K2",
-        "K3"
+        "K5",
+        "K6"
       ],
-      "goal": "Read the delayed instrument effects and steer the site inside the handover limits."
+      "goal": "Match reader and writer machines to the traffic, knowing role changes land late."
     },
     {
       "id": "rush",
       "kind": "practise",
       "intendedDifficulty": 2,
       "rules": [
-        "K1",
         "K2",
-        "K3"
+        "K3",
+        "K4"
       ],
-      "goal": "Read the delayed instrument effects and steer the site inside the handover limits."
+      "goal": "Match reader and writer machines to the traffic, knowing role changes land late."
     },
     {
       "id": "handover",
@@ -40,10 +39,11 @@
       "intendedDifficulty": 3,
       "rules": [
         "K1",
-        "K2",
-        "K3"
+        "K3",
+        "K5",
+        "K6"
       ],
-      "goal": "Read the delayed instrument effects and steer the site inside the handover limits."
+      "goal": "Match reader and writer machines to the traffic, knowing role changes land late."
     }
   ],
   "sessionMinutes": 5

@@ -15,14 +15,14 @@
     {
       "id": "R1",
       "source": "template",
-      "text": "A role-change order moves the prefill share now and only affects the site after the authored delay.",
+      "text": "A reader-desk order moves the prefill setting now; the pool only feels it after the authored delay.",
       "check": {
         "kind": "state",
         "seed": 1,
         "script": [
-          "hike-25"
+          "add-1"
         ],
-        "expect": "st === 'playing' && s.stage === 'press' && s.orders[0].move === 0.25 && s.history.length === 1 && s.reward === 0"
+        "expect": "st === 'playing' && s.period === 2 && s.instrument === 7 && s.orders.length === 1 && s.mode === 'split'"
       }
     },
     {
