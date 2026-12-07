@@ -1,0 +1,18 @@
+{
+  "contract": "north_star_bet.v1",
+  "id": "bet:mlsys-kernel-and-serving-regression-bench",
+  "bet_family": "bet_c_signal_desk_saas",
+  "title": "MLSys Kernel & Heterogeneous Serving Regression Bench",
+  "target_product": "Track + Verify",
+  "commercial_stage": "C_commercial_saas",
+  "fundamental_limit": "waiting_or_movement",
+  "arena_gap": "Systems papers report peak kernel speedups on isolated shapes while production serving pipelines hit tail-latency and prefill-decode interference.",
+  "supporting_findings": [
+    "finding:f01-mlsys-primary-limit"
+  ],
+  "first_principles_anchor": "mml/agentic-kernel-and-asic-optimization.md",
+  "architecture_thesis": "Track MLSys systems claims alongside deterministic CPU queuing and memory-hierarchy checks in Signal-Desk Track + Verify.",
+  "kill_criteria": "Kill if systems-claim audits fail to reproduce the bottleneck direction of >= 80% of tracked MLSys serving papers within 6 months.",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

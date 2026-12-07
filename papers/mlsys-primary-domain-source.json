@@ -1,0 +1,18 @@
+{
+  "contract": "signal_paper.v1",
+  "id": "paper:mlsys-primary-domain-source",
+  "title": "MLSys 2026 Systems: Asymmetric Hardware Kernels & Agentic ASIC Optimization",
+  "year": 2026,
+  "venue": "Pinned Local Primary Source (academia)",
+  "arena": "academia",
+  "source_url_or_path": "mml/agentic-kernel-and-asic-optimization.md",
+  "sha256": "f9619cd649e425cd362fef394f06b8b7a594f350203df3e633fabefc5cbd3d3d",
+  "theme": "Asymmetric Hardware Kernels & Agentic ASIC Optimization",
+  "subtheme": "MLSys 2026 Systems",
+  "fundamental_limit": "waiting_or_movement",
+  "core_claim": "Custom attention kernels and hardware-aware scheduling recover utilization lost to asymmetric memory hierarchies and heterogeneous clusters.",
+  "key_metric": "Pinned local anchor: mml/agentic-kernel-and-asic-optimization.md",
+  "evidence_boundary": "Grounded in verified local course/research files; requires human Meaning Review before external claims.",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

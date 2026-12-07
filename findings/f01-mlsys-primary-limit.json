@@ -1,0 +1,18 @@
+{
+  "contract": "signal_finding.v1",
+  "id": "finding:f01-mlsys-primary-limit",
+  "title": "MLSys 2026 Systems: Asymmetric Hardware Kernels & Agentic ASIC Optimization",
+  "theme": "Asymmetric Hardware Kernels & Agentic ASIC Optimization",
+  "subtheme": "MLSys 2026 Systems",
+  "fundamental_limit": "waiting_or_movement",
+  "plain_statement": "Custom attention kernels and hardware-aware scheduling recover utilization lost to asymmetric memory hierarchies and heterogeneous clusters.",
+  "supporting_papers": [
+    "paper:mlsys-primary-domain-source",
+    "paper:mlsys-zero-gpu-verification-bench"
+  ],
+  "contradicting_or_limiting_evidence": "Exact numerical crossover depends on hardware generation, operating regime, and workload shape.",
+  "lab_verification": "labs/lab01_asymmetric_hardware_attention_kernels.py",
+  "disproof_test": "Re-run labs/lab01_asymmetric_hardware_attention_kernels.py under perturbed boundary parameters and check whether the predicted limit scaling breaks.",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}
