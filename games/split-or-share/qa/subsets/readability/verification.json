@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "game": "split-or-share",
+  "gameVersion": "0.1.0",
+  "at": "2026-12-07T01:40:37.771Z",
+  "scope": "subset",
+  "status": "PASS",
+  "suites": {
+    "readability": {
+      "status": "PASS",
+      "summary": "71 text elements readable (canvas text not checked)",
+      "details": {
+        "small": [],
+        "lowContrast": [],
+        "offscreen": [],
+        "skippedOverImages": 0,
+        "occlusions": {
+          "opening": [],
+          "afterActions": []
+        }
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:f4af6422876632c29e685a04b937830a0f4e89d9fd288edfd3b0ccb207534077",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 2,
+    "buildDigest": "sha256:f4af6422876632c29e685a04b937830a0f4e89d9fd288edfd3b0ccb207534077"
+  },
+  "reportFile": "qa/subsets/readability/verification.json",
+  "savedFullReport": "qa/verification.json"
+}

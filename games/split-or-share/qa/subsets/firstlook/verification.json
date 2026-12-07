@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "game": "split-or-share",
+  "gameVersion": "0.1.0",
+  "at": "2026-12-07T01:36:46.775Z",
+  "scope": "subset",
+  "status": "NOT_RUN",
+  "suites": {
+    "firstlook": {
+      "status": "NOT_RUN",
+      "summary": "Ask an independent newcomer to review the local screenshots and fill qa/firstlook.json",
+      "details": {
+        "buildDigest": "sha256:bf19acfeeb3863ee6554e8f2f47c6bac249b71c678da42020dc5dc72b545fbd3",
+        "contractSha256": "5f1daa5d3206b09945cfdf2a438283d9ed4ef024b931a92471bce1515ea39c8d",
+        "source": "human",
+        "problems": [],
+        "unavailable": [
+          "Ask an independent newcomer to review the local screenshots and fill qa/firstlook.json"
+        ],
+        "rows": [
+          {
+            "lang": "en",
+            "phase": "opening",
+            "ms": 0,
+            "screenshot": "qa/shots/firstlook/capture-M8iHWZ/en-opening.png",
+            "sha256": "96c75e6c753514c71d406dfda78c3f7583ada226b4a98f0287d624c63bc84337"
+          },
+          {
+            "lang": "en",
+            "phase": "after",
+            "ms": 100,
+            "screenshot": "qa/shots/firstlook/capture-M8iHWZ/en-after.png",
+            "sha256": "7c7e080547593c04e138c506f5e5b3ac182def9d12a0e2f3be765fe363d0a0c3"
+          }
+        ]
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:bf19acfeeb3863ee6554e8f2f47c6bac249b71c678da42020dc5dc72b545fbd3",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 2,
+    "buildDigest": "sha256:bf19acfeeb3863ee6554e8f2f47c6bac249b71c678da42020dc5dc72b545fbd3"
+  },
+  "reportFile": "qa/subsets/firstlook/verification.json",
+  "savedFullReport": "qa/verification.json"
+}

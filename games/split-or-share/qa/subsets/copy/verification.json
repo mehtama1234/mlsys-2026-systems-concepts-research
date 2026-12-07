@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "game": "split-or-share",
+  "gameVersion": "0.1.0",
+  "at": "2026-12-07T01:36:53.487Z",
+  "scope": "subset",
+  "status": "PASS",
+  "suites": {
+    "copy": {
+      "status": "PASS",
+      "summary": "shipped locales have plain titles and short copy with terms introduced in the world",
+      "details": {
+        "problems": [],
+        "unavailable": [],
+        "locales": {
+          "en": {
+            "lines": 78,
+            "sampledFrames": 128,
+            "maxSentence": 14,
+            "estimatedLongestLineSeconds": 7,
+            "readingMetric": "estimated Flesch–Kincaid grade",
+            "maxReadingScore": 6.7,
+            "knownTermCounts": {},
+            "jargonDensity": 0,
+            "unexplained": {}
+          }
+        }
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:25e623d8de4d8766c89eb4ef6c41fbbc4d0732feef494077b495b1b32f6d72e9",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 2,
+    "buildDigest": "sha256:25e623d8de4d8766c89eb4ef6c41fbbc4d0732feef494077b495b1b32f6d72e9"
+  },
+  "reportFile": "qa/subsets/copy/verification.json",
+  "savedFullReport": "qa/verification.json"
+}

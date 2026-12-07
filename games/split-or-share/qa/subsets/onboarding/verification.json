@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "game": "split-or-share",
+  "gameVersion": "0.1.0",
+  "at": "2026-12-07T01:36:42.435Z",
+  "scope": "subset",
+  "status": "PASS",
+  "suites": {
+    "onboarding": {
+      "status": "PASS",
+      "summary": "shipped locales show the goal and first prompt, then confirm the action and show the next prompt",
+      "details": {
+        "n": 4,
+        "busy": 3,
+        "firstMinute": [
+          {
+            "lang": "en",
+            "goals": [
+              {
+                "key": "",
+                "text": "Keep the reader desks and writer desks in step with the traffic until handover. Role changes arrive late, so plan ahead."
+              }
+            ],
+            "prompts": [
+              {
+                "key": "add-1",
+                "text": "Press +1 reader.",
+                "nearAction": true
+              }
+            ],
+            "confirmed": {
+              "key": "add-1",
+              "text": "Role change queued. Machines drain, then switch.",
+              "ms": 100
+            },
+            "next": {
+              "key": "add-2",
+              "text": "Press +2 readers to catch up.",
+              "nearAction": true,
+              "ms": 100
+            }
+          }
+        ],
+        "problems": [],
+        "unavailable": []
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:bf19acfeeb3863ee6554e8f2f47c6bac249b71c678da42020dc5dc72b545fbd3",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 2,
+    "buildDigest": "sha256:bf19acfeeb3863ee6554e8f2f47c6bac249b71c678da42020dc5dc72b545fbd3"
+  },
+  "reportFile": "qa/subsets/onboarding/verification.json",
+  "savedFullReport": "qa/verification.json"
+}

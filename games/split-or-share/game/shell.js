@@ -133,6 +133,7 @@ function render() {
   document.title = language.title;
   set('#mast h1', language.title);
   set('.goal', t('goal'));
+  set('.subtitle', t('subtitle'));
   set('#sound', t(sound ? 'mute' : 'sound'));
   $('#sound').setAttribute('aria-pressed', String(sound));
   set('#pause', t('pause'));
@@ -278,6 +279,7 @@ document.addEventListener('keydown', (event) => {
 
 try {
   await Promise.all(['en'].map(async (locale) => {
+    if (window.__GA_I18N__?.[locale]) { tables[locale] = window.__GA_I18N__[locale]; return; } // static build embeds the tables
     const response = await fetch('./i18n/' + locale + '.json');
     if (!response.ok) throw new Error('Locale could not load: ' + locale);
     tables[locale] = await response.json();

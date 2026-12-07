@@ -44,7 +44,7 @@
   "instrument": "Prefill desks",
   "first": "Press +1 reader.",
   "confirm": "Role change queued. Machines drain, then switch.",
-  "next": "Press +1 reader again.",
+  "next": "Press +2 readers to catch up.",
   "openingDone": "Queued. It lands two to three shifts later.",
   "news": {
     "open": "Long prompts are arriving.",

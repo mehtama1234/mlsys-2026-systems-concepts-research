@@ -339,7 +339,17 @@ export function paint(c, options) {
   const { w, h, theme } = options;
   if (!options.S || !w || !h) return;
   c.save();
-  c.scale(w / W, h / H);
+  const docked = w >= 900 && h >= 560;
+  // Docked: the scene sits in the free area left of the readouts and above the controls.
+  const area = docked ? { x: 24, y: 218, w: w - 24 - 372, h: h - 218 - 268 } : { x: 0, y: 0, w, h };
+  const s = Math.min(area.w / W, area.h / H);
+  const ox = area.x + (area.w - W * s) / 2;
+  const oy = area.y + (area.h - H * s) / 2;
+  c.fillStyle = options.p.sky;
+  c.fillRect(0, 0, w, h);
+  c.translate(ox, oy);
+  c.scale(s, s);
+  c.beginPath(); c.rect(0, 0, W, H); c.clip();
   if (theme.texture === 'pixel') {
     pixelContext.setTransform(.25, 0, 0, .25, 0, 0);
     world(pixelContext, options);

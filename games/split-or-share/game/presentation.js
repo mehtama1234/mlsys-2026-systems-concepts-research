@@ -199,7 +199,7 @@ export default {
         "confirm": "confirm"
       },
       {
-        "action": "add-1",
+        "action": "add-2",
         "prompt": "next",
         "confirm": "openingDone"
       }

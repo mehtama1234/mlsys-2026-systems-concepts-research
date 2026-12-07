@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "game": "split-or-share",
+  "gameVersion": "0.1.0",
+  "at": "2026-12-07T01:40:35.458Z",
+  "scope": "subset",
+  "status": "PASS",
+  "suites": {
+    "i18n": {
+      "status": "PASS",
+      "summary": "en replay the same runs across supported viewports",
+      "details": {
+        "problems": [],
+        "samples": {
+          "1001/informed/desktop/en": {
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "dpr": 1
+            },
+            "shots": [
+              {
+                "step": 0,
+                "phase": "opening",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-desktop-en-0.jpg"
+              },
+              {
+                "step": 4,
+                "phase": "burst",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-desktop-en-4.jpg"
+              },
+              {
+                "step": 8,
+                "phase": "rush",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-desktop-en-8.jpg"
+              },
+              {
+                "step": 12,
+                "phase": "handover",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-desktop-en-12.jpg"
+              },
+              {
+                "step": 16,
+                "phase": "handover",
+                "status": "won",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-desktop-en-16.jpg"
+              }
+            ],
+            "languageSwitch": null,
+            "errors": []
+          },
+          "1001/informed/phone/en": {
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "dpr": 3
+            },
+            "shots": [
+              {
+                "step": 0,
+                "phase": "opening",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-phone-en-0.jpg"
+              },
+              {
+                "step": 4,
+                "phase": "burst",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-phone-en-4.jpg"
+              },
+              {
+                "step": 8,
+                "phase": "rush",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-phone-en-8.jpg"
+              },
+              {
+                "step": 12,
+                "phase": "handover",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-phone-en-12.jpg"
+              },
+              {
+                "step": 16,
+                "phase": "handover",
+                "status": "won",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-informed-phone-en-16.jpg"
+              }
+            ],
+            "languageSwitch": null,
+            "errors": []
+          },
+          "1001/idle/desktop/en": {
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "dpr": 1
+            },
+            "shots": [
+              {
+                "step": 0,
+                "phase": "opening",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-desktop-en-0.jpg"
+              },
+              {
+                "step": 4,
+                "phase": "burst",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-desktop-en-4.jpg"
+              },
+              {
+                "step": 5,
+                "phase": "burst",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-desktop-en-5.jpg"
+              },
+              {
+                "step": 8,
+                "phase": "rush",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-desktop-en-8.jpg"
+              },
+              {
+                "step": 10,
+                "phase": "rush",
+                "status": "lost",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-desktop-en-10.jpg"
+              }
+            ],
+            "languageSwitch": null,
+            "errors": []
+          },
+          "1001/idle/phone/en": {
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "dpr": 3
+            },
+            "shots": [
+              {
+                "step": 0,
+                "phase": "opening",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-phone-en-0.jpg"
+              },
+              {
+                "step": 4,
+                "phase": "burst",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-phone-en-4.jpg"
+              },
+              {
+                "step": 5,
+                "phase": "burst",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-phone-en-5.jpg"
+              },
+              {
+                "step": 8,
+                "phase": "rush",
+                "status": "playing",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-phone-en-8.jpg"
+              },
+              {
+                "step": 10,
+                "phase": "rush",
+                "status": "lost",
+                "cjk": 0,
+                "overlaps": [],
+                "occlusions": [],
+                "clipped": [],
+                "blocked": [],
+                "lang": "en",
+                "file": "qa/subsets/i18n/shots/i18n/1001-idle-phone-en-10.jpg"
+              }
+            ],
+            "languageSwitch": null,
+            "errors": []
+          }
+        },
+        "diagnostics": {
+          "untranslated": [],
+          "glossary": {
+            "file": null,
+            "findings": []
+          },
+          "reading": {
+            "en": {
+              "units": "words",
+              "longest": 14,
+              "sentenceLimit": 25,
+              "metric": "estimated Flesch–Kincaid grade",
+              "densityLimit": 9,
+              "maxScore": 6.7,
+              "findings": []
+            }
+          }
+        },
+        "profiles": {
+          "desktop": {
+            "status": "PASS",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "dpr": 1
+            }
+          },
+          "phone": {
+            "status": "PASS",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "dpr": 3
+            }
+          }
+        }
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:f4af6422876632c29e685a04b937830a0f4e89d9fd288edfd3b0ccb207534077",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 2,
+    "buildDigest": "sha256:f4af6422876632c29e685a04b937830a0f4e89d9fd288edfd3b0ccb207534077"
+  },
+  "reportFile": "qa/subsets/i18n/verification.json",
+  "savedFullReport": "qa/verification.json"
+}

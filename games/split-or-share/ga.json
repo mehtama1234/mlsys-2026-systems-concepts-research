@@ -153,8 +153,8 @@
         "Role change queued. Machines drain, then switch."
       ],
       "nextAction": [
-        "Press +1 reader again.",
-        "+1 reader"
+        "Press +2 readers to catch up.",
+        "+2 readers"
       ]
     }
   },
