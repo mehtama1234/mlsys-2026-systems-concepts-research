@@ -1,68 +1,45 @@
-ga verify --details, run 5 (browser via symlinked chromium build; full run completed, exit 1)
-✓ launch       PASS    loads, API complete, no errors · Package layout WARNING: qa/shots/firstlook/capture-D0Q3PN/en-opening.png, qa/shots/firstlook/capture-r0ShP1/en-opening.png, qa/shots/firstlook/capture-RipwCm/en-opening.png, qa/shot
-✓ render       PASS    drawn and alive on supported platforms
-✓ input        PASS    clicked "cut-1", state changed; all 4 actions clickable
-✓ restart      PASS    Player Restart works and reset and snapshot/restore are exact
-✓ coreLoop     PASS    58 episodes ran clean, 58 reached an ending
-✗ i18n         FAIL    1001/informed/desktop/en step 0: “Add a reader desk with “+1 reader”.” clips; 1001/informed/phone/en step 0: “Add a reader desk with “+1 reader”.” clips
-✓ feel         PASS    desktop: U18 p95 click acknowledgement 19.1 ms across 45 trials
-✗ onboarding   FAIL    en: replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language
-✓ readability  PASS    69 text elements readable (canvas text not checked)
-✗ copy         FAIL    en: replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language
-✗ firstlook    FAIL    en: replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language
-✗ ux           FAIL    U8 1280×800, en, informed seed 7 step 0: vertical document overflow (826px for 800px) | U9 idle seed 1000 step 10: loss has no meter crossing its threshold or deadline with an unmet target | U20 idle seed 1000 step
-✓ notext       PASS    66 readable normal-mode action labels | 66 visible non-text action marks | 66 actions changed world pixels within 300 ms | win and loss have distinct final frames
-✓ assets       PASS    13 asset files (reuse 13)
-✗ anim         FAIL    opening-hold: page.evaluate: Error: action "hold": it is the idle action in this phase; anim cases need a non-idle action; uncovered phase and action pairs [["opening","go-split"],["burst","cut-2"],["burst","cut-1"]
-✗ art          FAIL    live: Live art checks failed: A1, A2, A8, A9; staging evidence missing: A15, A16, A17; declare art.staging.cases with painted contacts and roots from __GA_ART_STAGE__, or declare art.staging.grounding "not-applicabl
-✗ world        FAIL    en: desktop: the game world fills 31% of the screen (median; need ≥ 60%); increase the visible world area; en: phone: the game world fills 17% of the screen (median; need ≥ 50%); increase the visible world area
-✓ life         PASS    Scene motion is visible during at least half of the idle samples
-✗ outcome      FAIL    winning takes only 16 steps. Default browser episode (max 600 steps, min median win 20): idle 6/6, seeds 1000–1005, 0 won; random 40/40, seeds 1000–1039, 1 won; informed 12/12, seeds 1000–1011, 10 won.
-✓ difficulty   PASS    difficulty follows the plan (ρ = 0.95 ≥ 0.9 over 4 beats)
-✓ dominance    PASS    no single action type wins on its own (best: add 8%)
-✗ groundTruth  FAIL    K3: the misconception is offered in only 8% of games, acting out the misconception still wins 83% vs 83%; K4: the misconception is offered in only 42% of games, acting out the misconception still wins 83% vs 83%
-✓ determinism  PASS    5 games (50 actions) replayed identically step by step
-✓ env          PASS    RL environment: trains split-or-share; 16 tasks verified across difficulty 0–3, difficulty window passed, no leaks, headless = browser over 8 steps
-✗ spec         FAIL    1 built, 0 missing, 0 broken, 2 not assessed of 3; R2 not assessed (no reviewer verdict)
-i18n FAIL · 1001/informed/desktop/en step 0: “Add a reader desk with “+1 reader”.” clips; 1001/informed/phone/en step 0: “Add a reader desk with “+1 reader”.” clips · Fix: Fix the reported locale key, clipped text or state
+ga verify --details, run 6 (browser via symlinked chromium build; full run)
+i18n FAIL · 1001/informed/desktop/en step 0: “Press +1 reader.” clips; 1001/informed/phone/en step 0: “Press +1 reader.” clips · Fix: Fix the reported locale key, clipped text or state divergence on language change.
 onboarding FAIL · en: replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language · Fix: Show the first decision in the playable scene and check onboarding.firstAc
 copy FAIL · en: replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language · Fix: Correct the reported text or missing locale key in the shipped copy.
 firstlook FAIL · en: replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language · Fix: Prepare the first-look evidence and select an independent provider with --f
 blind NOT_RUN · Missing qa/playtest-v2.json. Prepare a newcomer ticket with npx ga session blind <dir> --host manual. · Fix: Run `npx ga session blind <dir> --host manual`, have a newcomer reach an ending and import the current review.
-ux FAIL · U8 1280×800, en, informed seed 7 step 0: vertical document overflow (826px for 800px) | U9 idle seed 1000 step 10: loss has no meter crossing its threshold or deadline with an unmet target | U20 idle seed 1000 step 10: visible l
-anim FAIL · opening-hold: page.evaluate: Error: action "hold": it is the idle action in this phase; anim cases need a non-idle action; uncovered phase and action pairs [["opening","go-split"],["burst","cut-2"],["burst","cut-1"],["burst","a
+ux FAIL · U8 1280×800, en, informed seed 7 step 16: "Backlog balance 20.49 Target 18–22 Notes-transfer " is covered by main#stage (0/5 probes hit) | U9 idle seed 1000 step 10: loss has no meter crossing its threshold or deadline with an
+anim FAIL · uncovered phase and action pairs [["opening","go-split"],["burst","cut-2"],["burst","cut-1"],["burst","add-1"],["burst","add-2"],["burst","go-share"]] · Fix: Correct anim.cases and capture the action and reduced-motion states 
 art FAIL · live: Live art checks failed: A1, A2, A8, A9; staging evidence missing: A15, A16, A17; declare art.staging.cases with painted contacts and roots from __GA_ART_STAGE__, or declare art.staging.grounding "not-applicable" with a rea
-world FAIL · en: desktop: the game world fills 31% of the screen (median; need ≥ 60%); increase the visible world area; en: phone: the game world fills 17% of the screen (median; need ≥ 50%); increase the visible world area · Fix: Bri
+world FAIL · en: desktop: the game world fills 34% of the screen (median; need ≥ 60%); increase the visible world area; en: phone: the game world fills 17% of the screen (median; need ≥ 50%); increase the visible world area · Fix: Bri
 outcome FAIL · winning takes only 16 steps. Default browser episode (max 600 steps, min median win 20): idle 6/6, seeds 1000–1005, 0 won; random 40/40, seeds 1000–1039, 1 won; informed 12/12, seeds 1000–1011, 10 won. · Fix: Replay t
 coverage NOT_RUN · 5/6 rules exercised in 16 held-out episodes; uncovered: K3; run ga trust '/home/user/mlsys-2026-systems-concepts-research/games/split-or-share' after reviewing 'agents/informed.mjs' · Fix: Exercise the uncovered rule fa
 groundTruth FAIL · K3: the misconception is offered in only 8% of games, acting out the misconception still wins 83% vs 83%; K4: the misconception is offered in only 42% of games, acting out the misconception still wins 83% vs 83% · Fix: 
 mastery NOT_RUN · 1.6% → 0.0% verified success, 64 held-out seeds, paired 95% interval [-35.5, 32.4] pp; run ga trust '/home/user/mlsys-2026-systems-concepts-research/games/split-or-share' after reviewing 'agents/informed.mjs' · Fix: Ru
 spec FAIL · 1 built, 0 missing, 0 broken, 2 not assessed of 3; R2 not assessed (no reviewer verdict) · Fix: Fix the reported requirement ID or run `npx ga session review <dir> --host manual` for independent evidence.
-[ga] launch PASS in 2151 ms: loads, API complete, no errors
-[ga] render PASS in 5069 ms: drawn and alive on supported platforms
-[ga] input PASS in 620 ms: clicked "cut-1", state changed; all 4 actions clickab
-[ga] restart PASS in 399 ms: Player Restart works and reset and snapshot/restore
-[ga] coreLoop PASS in 1411 ms: 58 episodes ran clean, 58 reached an ending
-[ga] feel PASS in 12205 ms: desktop: U18 p95 click acknowledgement 19.1 ms acros
-[ga] readability PASS in 1579 ms: 69 text elements readable (canvas text not che
-[ga] notext PASS in 19748 ms: 66 readable normal-mode action labels | 66 visible
-[ga] assets PASS in 57 ms: 13 asset files (reuse 13)
-[ga] life PASS in 2830 ms: Scene motion is visible during at least half of the i
-[ga] difficulty PASS in 588 ms: difficulty follows the plan (ρ = 0.95 ≥ 0.9 o
-[ga] dominance PASS in 1534 ms: no single action type wins on its own (best: add
-[ga] determinism PASS in 2135 ms: 5 games (50 actions) replayed identically step
-[ga] env PASS in 1217 ms: RL environment: trains split-or-share; 16 tasks verifi
-✓ launch       PASS    loads, API complete, no errors · Package layout WARNIN
+
+Passing checks:
+[ga] launch PASS in 2589 ms: loads, API complete, no errors
+[ga] render PASS in 5119 ms: drawn and alive on supported platforms
+[ga] input PASS in 610 ms: clicked "cut-1", state changed; all 4 actions clickable
+[ga] restart PASS in 439 ms: Player Restart works and reset and snapshot/restore are exact
+[ga] coreLoop PASS in 1604 ms: 58 episodes ran clean, 58 reached an ending
+[ga] feel PASS in 12087 ms: desktop: U18 p95 click acknowledgement 19.2 ms across 45 trial
+[ga] readability PASS in 1582 ms: 69 text elements readable (canvas text not checked)
+[ga] notext PASS in 21660 ms: 66 readable normal-mode action labels | 66 visible non-text 
+[ga] assets PASS in 66 ms: 13 asset files (reuse 13)
+[ga] life PASS in 2799 ms: Scene motion is visible during at least half of the idle sample
+[ga] difficulty PASS in 662 ms: difficulty follows the plan (ρ = 0.95 ≥ 0.9 over 4 beat
+[ga] dominance PASS in 1401 ms: no single action type wins on its own (best: add 8%)
+[ga] determinism PASS in 2167 ms: 5 games (50 actions) replayed identically step by step
+[ga] env PASS in 1080 ms: RL environment: trains split-or-share; 16 tasks verified across 
+✓ launch       PASS    loads, API complete, no errors · Package layout WARNING: qa/shot
 ✓ render       PASS    drawn and alive on supported platforms
 ✓ input        PASS    clicked "cut-1", state changed; all 4 actions clickable
-✓ restart      PASS    Player Restart works and reset and snapshot/restore are
+✓ restart      PASS    Player Restart works and reset and snapshot/restore are exact
 ✓ coreLoop     PASS    58 episodes ran clean, 58 reached an ending
-✓ feel         PASS    desktop: U18 p95 click acknowledgement 19.1 ms across 4
+✓ feel         PASS    desktop: U18 p95 click acknowledgement 19.2 ms across 45 trials
 ✓ readability  PASS    69 text elements readable (canvas text not checked)
-✓ notext       PASS    66 readable normal-mode action labels | 66 visible non-
+✓ notext       PASS    66 readable normal-mode action labels | 66 visible non-text actio
 ✓ assets       PASS    13 asset files (reuse 13)
-✓ life         PASS    Scene motion is visible during at least half of the idl
-✓ difficulty   PASS    difficulty follows the plan (ρ = 0.95 ≥ 0.9 over 4 b
+✓ life         PASS    Scene motion is visible during at least half of the idle samples
+✓ difficulty   PASS    difficulty follows the plan (ρ = 0.95 ≥ 0.9 over 4 beats)
 ✓ dominance    PASS    no single action type wins on its own (best: add 8%)
 ✓ determinism  PASS    5 games (50 actions) replayed identically step by step
-✓ env          PASS    RL environment: trains split-or-share; 16 tasks verifie
+✓ env          PASS    RL environment: trains split-or-share; 16 tasks verified across d

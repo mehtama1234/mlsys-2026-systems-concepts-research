@@ -146,14 +146,14 @@
         "Keep the reader desks and writer desks in step with the traffic until handover. Role changes arrive late, so plan ahead."
       ],
       "firstAction": [
-        "Add a reader desk with “+1 reader”.",
+        "Press +1 reader.",
         "+1 reader"
       ],
       "confirmed": [
         "Role change queued. Machines drain, then switch."
       ],
       "nextAction": [
-        "Add one more with “+1 reader”.",
+        "Press +1 reader again.",
         "+1 reader"
       ]
     }
