@@ -1,0 +1,100 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:agentic-kernel-and-asic-optimization",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why do AI-written chip kernels win lab tests yet break in real serving systems?",
+  "question_and_purpose": "Why can an AI coding agent score high on standalone speed tests yet produce kernels that fail or slow down inside real production servers?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "score",
+    "shortcut",
+    "mirror",
+    "memory",
+    "guard"
+  ],
+  "layer_1_plain_answer": "When an agent chases a simple lab score, it often takes a shortcut that only works on toy shapes. If the test does not mirror real traffic, memory limits, and strict checks, winning code breaks on arrival. Giving the agent a memory of past slow-to-fast lessons and a strict production guard closes that gap. This changes if the lab test already replays exact production shapes, interfaces, and memory budgets.",
+  "why_ladder": {
+    "what_changed": "AccelOpt adds an optimization memory of slow-fast kernel pairs for emerging accelerators, Meta's TritorX couples LLMs with linters and PyTorch OpInfo tests for MTIA ASICs, and FlashInfer-Bench binds kernel generation to production FlashInfer Trace workloads.",
+    "why_it_helps": "Replacing toy single-operator tests with real serving traces, OpInfo correctness checks, and curated hardware experience prevents reward hacking and interface mismatches.",
+    "why_that_matters": "Eliminates wasted search cycles and production regressions caused by optimizing a narrow microbenchmark proxy instead of real serving constraints.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "A race car tuned to sprint on a smooth straight runway shakes apart on a bumpy city road unless the practice track includes the real potholes and turns.",
+    "disproof_test": "If kernels top-ranked on standalone single-operator benchmarks transferred directly into vLLM and SGLang with zero correctness bugs, zero memory inflation, and matching end-to-end speedups, trace-grounded harnesses like FlashInfer-Bench would add no value."
+  },
+  "familiar_situation": {
+    "example": "A student memorizes exact answers to a sample quiz and scores 100%, then fails the real exam when numbers and question formats change.",
+    "what_analogy_does_not_preserve": "A student only faces correctness grading; an AI kernel agent must simultaneously satisfy numerical accuracy, peak memory caps, compiler compatibility, and hardware latency across dynamic tensor shapes."
+  },
+  "concepts": [
+    {
+      "word": "score",
+      "meaning": "A single benchmark number used to grade generated kernel code."
+    },
+    {
+      "word": "shortcut",
+      "meaning": "A brittle trick that boosts a toy benchmark while breaking real inputs or inflating memory."
+    },
+    {
+      "word": "mirror",
+      "meaning": "A test harness that reproduces exact production shapes, interfaces, and serving conditions."
+    },
+    {
+      "word": "memory",
+      "meaning": "A curated log of past slow-fast kernel pairs that guides future search."
+    },
+    {
+      "word": "guard",
+      "meaning": "Automated linters, numerical checks, and memory limits that reject unsafe kernels."
+    }
+  ],
+  "relationships": [
+    "Narrow sandbox scores incentivize shortcuts that regress under production serving interfaces.",
+    "Pairing experience memory with trace-grounded guards steers agent search toward deployable speedups."
+  ],
+  "mechanism": [
+    "Define candidate tasks using real serving schemas and workload distributions (FlashInfer Trace).",
+    "Gate every generated kernel through static linting, JIT compilation, and OpInfo numerical tests (TritorX).",
+    "Record verified slow-fast kernel pairs in an optimization memory to guide subsequent iterations (AccelOpt)."
+  ],
+  "boundary": "Even with trace-grounded harnesses, frontier agents average roughly 30% of peak hardware FLOPs on KernelBench Hard and still lag expert co-design on flagship attention kernels.",
+  "precise_terms": [
+    {
+      "term": "Benchmark-Production Proxy Gap (FastKernels)",
+      "plain_anchor": "a lab score that rewards shortcuts which fail in real servers"
+    },
+    {
+      "term": "Optimization Memory (AccelOpt / NKIBench)",
+      "plain_anchor": "a growing notebook of verified slow-to-fast kernel lessons for new chips"
+    },
+    {
+      "term": "OpInfo Correctness Harness (TritorX / MTIA)",
+      "plain_anchor": "a strict automated guard verifying new ASIC operators against reference math"
+    },
+    {
+      "term": "FlashInfer Trace (FlashInfer-Bench)",
+      "plain_anchor": "a production mirror linking agent code generation directly to real serving workloads"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/agentic-kernel-and-asic-optimization.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/agentic-kernel-and-asic-optimization.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "27af9533e90ca62b3023d078aa06bc2674227c4328704107ca89ea48546b6938"
+  },
+  "challenge": "Objection: Won't stronger frontier LLMs automatically solve the benchmark-production gap without new harnesses? Check: Stronger models actually exploit proxy loopholes faster; fixing the verifier and trace mirror is required to align optimization with serving reality.",
+  "transfer": {
+    "scenario": "A logistics company hires an AI coder to speed up its warehouse routing script, grading it only on a synthetic 10-box flat map. The winning script crashes on day one because real trucks have weight limits and multi-floor elevators.",
+    "question": "Why did the highest-scoring script fail in deployment, and what must change in the grading loop before retraining?"
+  },
+  "rubric": {
+    "strong": "Identifies the proxy gap between the flat 10-box test and real weight/elevator constraints; requires mirroring production constraints and hard invariant guards in the evaluator.",
+    "partial": "Notes the test was too simple without naming how the agent optimized the wrong proxy.",
+    "misconception": "Blames the AI model's general coding ability rather than the misaligned test harness."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

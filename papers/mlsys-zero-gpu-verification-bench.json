@@ -1,0 +1,18 @@
+{
+  "contract": "signal_paper.v1",
+  "id": "paper:mlsys-zero-gpu-verification-bench",
+  "title": "Deterministic Zero-GPU Verification Suite — MLSys 2026 Systems",
+  "year": 2026,
+  "venue": "Local Verification Export",
+  "arena": "industry",
+  "source_url_or_path": "data/exports/lab-verification-results.json",
+  "sha256": "45ea468108789b585354b60cf386a351e471cba6ee8a24a5d65924cb6eea4060",
+  "theme": "Executable First-Principles Verification",
+  "subtheme": "Pure-Python CPU Lab Checks",
+  "fundamental_limit": "waiting_or_movement",
+  "core_claim": "All core mechanisms in MLSys 2026 Systems verify deterministically on CPU via pure-Python Zero-GPU labs.",
+  "key_metric": "All local Zero-GPU labs PASS",
+  "evidence_boundary": "Deterministic low-dimensional CPU checks; does not replace large-scale hardware benchmarks.",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

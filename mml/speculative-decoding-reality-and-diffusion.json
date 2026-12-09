@@ -1,0 +1,100 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:speculative-decoding-reality-and-diffusion",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why does guessing several words ahead speed up one user yet slow down a crowd?",
+  "question_and_purpose": "Why does drafting multiple future words at once speed up single-user generation yet fail or slow down when a server serves a large crowd?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "guess",
+    "check",
+    "crowd",
+    "spare",
+    "waste"
+  ],
+  "layer_1_plain_answer": "Drafting several words ahead lets a big model check them all in one pass using spare math capacity. For one user, checking five guesses takes nearly the same time as one word because reading memory sets the pace. In a large crowd, the server has no spare math capacity left, so wrong guesses waste real work and slow everyone down. This changes if the drafter predicts in parallel and matches the big model closely while batch size stays low.",
+  "why_ladder": {
+    "what_changed": "Speculative Decoding: Performance or Illusion? bounds production vLLM speedups across real batch sizes; SpecDiff-2 and TiDAR replace sequential drafting with aligned parallel diffusion drafting; Sparse Self-Speculation drafts reasoning chains using sparse KV reads.",
+    "why_it_helps": "Parallel diffusion drafting removes the serial dependency inside drafting, sparse self-speculation cuts KV-cache reads during long reasoning chains, and batch-aware bounds prevent enabling speculation past the compute-bound crossover.",
+    "why_that_matters": "Breaks the sequential one-token-at-a-time feedback delay in memory-bound regimes while preventing negative speedups when high production concurrency saturates compute.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "An editor who sits idle waiting for a writer to hand over one page at a time speeds up when an assistant drafts five pages ahead — until fifty writers arrive and the editor is already buried in pages.",
+    "disproof_test": "If target-model verification cost stayed completely flat as batch size grew from 1 to 128, speculative decoding would maintain the same speedup factor in crowded production servers as at batch size 1."
+  },
+  "familiar_situation": {
+    "example": "A cashier with an empty lane lets a helper pre-scan five items at once to finish a customer faster, but during rush hour pre-scanning wrong items just clogs the single register.",
+    "what_analogy_does_not_preserve": "A grocery helper's mistakes are obvious by eye; in LLM serving, every drafted token must pass an exact probability check against the target model so the output distribution stays mathematically identical."
+  },
+  "concepts": [
+    {
+      "word": "guess",
+      "meaning": "Candidate future tokens proposed cheaply before the main model checks them."
+    },
+    {
+      "word": "check",
+      "meaning": "A single parallel forward pass of the full target model that accepts or rejects drafts."
+    },
+    {
+      "word": "crowd",
+      "meaning": "A large concurrent serving batch running simultaneously on the same GPU."
+    },
+    {
+      "word": "spare",
+      "meaning": "Unused Tensor Core math cycles available while the GPU waits on memory reads."
+    },
+    {
+      "word": "waste",
+      "meaning": "Compute spent verifying drafted tokens that get rejected after the first mismatch."
+    }
+  ],
+  "relationships": [
+    "Larger serving crowds consume spare math capacity until verification compute grows linearly with draft length.",
+    "Higher draft-to-target alignment reduces rejected tokens and extends the batch size where speculation still wins."
+  ],
+  "mechanism": [
+    "Compute the batch-size ridge point where target verification shifts from memory-bound to compute-bound (Performance or Illusion?).",
+    "Replace sequential autoregressive drafting with parallel aligned diffusion drafting (SpecDiff-2, TiDAR) or sparse KV self-drafting for long reasoning.",
+    "Dynamically shrink or disable draft length k as live serving batch size crosses the compute ceiling."
+  ],
+  "boundary": "When continuous batching saturates GPU compute (large batches) or acceptance rates drop on high-entropy tasks, speculative decoding lowers total throughput and raises tail latency.",
+  "precise_terms": [
+    {
+      "term": "Speculative Decoding Batch Crossover (Performance or Illusion?)",
+      "plain_anchor": "the crowd size where spare math disappears and checking guesses slows the server"
+    },
+    {
+      "term": "Diffusion Drafter Alignment (SpecDiff-2 / TiDAR)",
+      "plain_anchor": "proposing multiple candidate words in parallel while matching the main model closely"
+    },
+    {
+      "term": "Sparse Self-Speculative Decoding",
+      "plain_anchor": "drafting with a light subset of memory notes and checking against the full notes"
+    },
+    {
+      "term": "Multi-Token Prediction (MTP)",
+      "plain_anchor": "built-in extra prediction heads that guess several future tokens inside the main model"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/speculative-decoding-reality-and-diffusion.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/speculative-decoding-reality-and-diffusion.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "e53a47ad1654665d2dab65d42e2f8d19433d8d5758da1c300fb53ffed272c5ec"
+  },
+  "challenge": "Objection: SGLang MTP got 1.8x throughput on DeepSeek-V3 — doesn't that prove speculative decoding always wins in production? Check: MTP wins in memory-bound or moderate-batch regimes with high acceptance, but Performance or Illusion? proves that once batch size saturates compute, rejected tokens erode and reverse the speedup.",
+  "transfer": {
+    "scenario": "A quality-control lab has one X-ray machine that takes 10 minutes to warm up whether it scans 1 part or 8 parts. When 1 part arrives, testing 4 speculative prototypes together is free. During peak factory production, 60 real parts wait in line.",
+    "question": "Should the lab keep running speculative prototypes during peak production, and what physical change flips the answer?"
+  },
+  "rubric": {
+    "strong": "Says no: during peak production the X-ray machine is capacity-saturated (compute-bound), so speculative prototypes displace real parts; speculation only pays off when spare batch capacity exists.",
+    "partial": "Says peak hour is too busy without explaining the shift from fixed warmup (memory-bound) to saturated capacity (compute-bound).",
+    "misconception": "Assumes testing prototypes together is always free regardless of queue depth."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

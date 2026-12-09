@@ -14,7 +14,17 @@
     {
       "wave": 1,
       "clusters": [
+        "north-star",
+        "findings",
+        "papers",
         "raw-material"
+      ]
+    },
+    {
+      "wave": 2,
+      "clusters": [
+        "research-deep-surveys",
+        "analysis"
       ]
     }
   ],

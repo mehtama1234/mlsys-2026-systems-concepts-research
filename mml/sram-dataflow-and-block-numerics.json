@@ -1,0 +1,100 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:sram-dataflow-and-block-numerics",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why do tiny number formats and on-chip memory sometimes beat huge GPU memory?",
+  "question_and_purpose": "Why can streaming weights through fast on-chip memory and carefully scaled small numbers beat loading big numbers from off-chip GPU memory?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "shelf",
+    "desk",
+    "shrink",
+    "scale",
+    "trip"
+  ],
+  "layer_1_plain_answer": "Generating one word at a time forces a chip to read huge weight tables for very little math. Every trip to a distant off-chip shelf leaves math units waiting, so keeping active weights on the fast desk cuts delay. When you shrink numbers to fewer bits, picking a smart shared scale avoids rounding damage without wasting trips converting back and forth. This breaks down if the model is too large for the desk or if shrinking hurts delicate task accuracy.",
+  "why_ladder": {
+    "what_changed": "SHIP and Dataflow keep weights streaming through on-chip SRAM without CPU launch barriers, ScaleSearch searches optimal block scales instead of max-magnitude defaults, and FP8-Flow-MoE removes BF16 Q/DQ casts without triggering double-rounding drift.",
+    "why_it_helps": "Keeping weights in on-chip SRAM bypasses the off-chip HBM bandwidth wall where GPUs extract as little as 21% bandwidth during decode, while searched block scales and casting-free FP8 cut bytes moved per token without outlier distortion.",
+    "why_that_matters": "Directly removes off-chip memory-bandwidth starvation and redundant format-conversion traffic that set per-token decode latency and energy.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Reading a recipe book open on your kitchen counter is vastly faster than walking to a basement archive for every single ingredient line.",
+    "disproof_test": "If decode batches were large enough to become purely compute-bound and off-chip HBM bandwidth were never saturated, SRAM-only pipelines and casting-free FP8 would not reduce per-token latency."
+  },
+  "familiar_situation": {
+    "example": "A tailor keeps pins and scissors on a wrist cushion rather than walking across the shop for each stitch, and packs patterns onto compact index cards instead of giant posters.",
+    "what_analogy_does_not_preserve": "Index cards never lose meaning from a single huge number on the page; in block floating point, one extreme outlier can blow up a block's shared exponent and crush small weights to zero unless scales are searched."
+  },
+  "concepts": [
+    {
+      "word": "shelf",
+      "meaning": "Large but slower off-chip GPU memory (HBM) holding weights and caches."
+    },
+    {
+      "word": "desk",
+      "meaning": "Small, ultra-fast on-chip memory (SRAM) right next to the math units."
+    },
+    {
+      "word": "shrink",
+      "meaning": "Storing weights and activations in fewer bits (8-bit or 4-bit)."
+    },
+    {
+      "word": "scale",
+      "meaning": "A shared multiplier for a small group of numbers so they fit into few bits."
+    },
+    {
+      "word": "trip",
+      "meaning": "Moving bytes back and forth between memory tiers or converting number formats."
+    }
+  ],
+  "relationships": [
+    "Every off-chip memory trip or format conversion stalls low-batch token generation.",
+    "Better block scales preserve accuracy while shrinking bytes moved per token by 2x to 4x."
+  ],
+  "mechanism": [
+    "Pin or stream weights across on-chip SRAM dataflow pipelines to avoid HBM bandwidth bottlenecks (SHIP, Dataflow).",
+    "Search block scales directly to balance outlier clipping against bulk rounding error (ScaleSearch).",
+    "Keep MoE activations in FP8 end-to-end without redundant BF16 casts or double rounding (FP8-Flow-MoE)."
+  ],
+  "boundary": "SRAM-only systems hit strict chip-count and dollar-per-gigabyte walls for massive models or huge KV caches, and 4-bit microscaled formats can degrade accuracy on sensitive domain fine-tunes.",
+  "precise_terms": [
+    {
+      "term": "SRAM-Based Huge Inference Pipelines (SHIP / Groq)",
+      "plain_anchor": "keeping the whole model on fast on-chip desks across linked chips"
+    },
+    {
+      "term": "Spatial Dataflow Architecture",
+      "plain_anchor": "streaming weights straight through math stations without CPU launch pauses"
+    },
+    {
+      "term": "Block Floating Point Scale Search (ScaleSearch)",
+      "plain_anchor": "choosing each small number group's shared scale to minimize rounding damage"
+    },
+    {
+      "term": "Casting-Free FP8 (FP8-Flow-MoE)",
+      "plain_anchor": "avoiding wasted format-conversion trips between 8-bit and 16-bit numbers"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/sram-dataflow-and-block-numerics.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/sram-dataflow-and-block-numerics.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "03177f0d8c983b985d6f5d780941c76c213a43cf94ed62c9c9f932f8df7ee346"
+  },
+  "challenge": "Objection: Why not just buy GPUs with more HBM capacity instead of SRAM pipelines or 4-bit block scales? Check: Capacity does not fix bandwidth per byte; during decode, a GPU can still extract as little as 21% of HBM bandwidth unless bytes moved and launch stalls shrink.",
+  "transfer": {
+    "scenario": "A busy coffee shop stores syrups in a locked back room and sends baristas back there for every single latte. They try writing orders in shorthand, but they translate every ticket back into full paragraphs twice.",
+    "question": "Which two habits are throttling drink speed, and what limits putting every syrup bottle directly on the espresso bar?"
+  },
+  "rubric": {
+    "strong": "Identifies repeated back-room trips (memory wall) and double translation (Q/DQ casting) as the bottlenecks, and notes counter space limits (SRAM capacity wall) cap how many syrups fit on the bar.",
+    "partial": "Spots the back-room walking delay without addressing the redundant translation or counter-space limit.",
+    "misconception": "Claims hiring faster espresso pullers will fix the delay without moving syrups closer."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

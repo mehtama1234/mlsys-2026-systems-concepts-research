@@ -1,0 +1,104 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:fleet-profiling-goodput-and-resilient-serving",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why can a data center show eighty percent busy chips while wasting half its useful work?",
+  "question_and_purpose": "Why can fleet dashboards report high chip activity while real useful output lags, and how do low-overhead tracing, exact math checks, and fault-tolerant serving close the blind spot?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "busy",
+    "useful",
+    "trace",
+    "drift",
+    "spare"
+  ],
+  "layer_1_plain_answer": "A busy chip is not the same as useful progress. Chips stay busy spinning on wait loops, redoing lost work after one bad card crashes, or stalling on slow data feeds. Without a lightweight trace that sees both host and chip, teams chase fake busyness while silent rounding drift breaks repeatability. This changes when you measure useful output end to end, keep spare fault paths ready, and verify exact math order.",
+  "why_ladder": {
+    "what_changed": "ML Fleet Efficiency replaces hardware utilization with ML Productivity Goodput; ProfInfer (eBPF) and XProf give low-overhead full-stack host+device visibility; RaidServe keeps tensor-parallel serving alive across GPU failures; Hawkeye reproduces GPU Tensor Core arithmetic bit-for-bit on CPUs.",
+    "why_it_helps": "Direct eBPF and OpenXLA tracing exposes hidden host/compiler/straggler stalls without perturbing serving latency, RaidServe avoids full replica halts and KV recomputation on single-GPU loss, and Hawkeye pins exact rounding and accumulation order.",
+    "why_that_matters": "Closes the observability blind spot between deceptive hardware busyness and true useful fleet progress, while turning silent GPU non-determinism and TP fragility into measurable, controllable engineering properties.",
+    "fundamental_limit": "information",
+    "simple_picture": "A factory counts how many hours conveyor belts stay switched on rather than how many finished cars roll out the door — hiding that one broken paint sprayer forces half the cars to be repainted.",
+    "disproof_test": "If raw GPU duty cycle correlated 1-to-1 with useful tokens per dollar across stragglers, faults, and recompilations, and greedy decoding never drifted across batch sizes, ML Productivity Goodput, ProfInfer, and Hawkeye would reveal no hidden losses."
+  },
+  "familiar_situation": {
+    "example": "A delivery fleet tracks how many hours trucks have engines idling rather than packages delivered on time, missing traffic jams, broken vans, and misrouted loads.",
+    "what_analogy_does_not_preserve": "Two identical delivery routes always yield the same package count; on GPUs, changing batch neighbors alters floating-point addition order, so even deterministic temperature-zero decoding can silently drift to different words."
+  },
+  "concepts": [
+    {
+      "word": "busy",
+      "meaning": "Raw chip duty-cycle or occupancy percentage, including wasted stalls and retries."
+    },
+    {
+      "word": "useful",
+      "meaning": "End-to-end ML Productivity Goodput — completed valid tokens or training steps per unit time."
+    },
+    {
+      "word": "trace",
+      "meaning": "A fine-grained, low-overhead timeline linking host CPU calls and accelerator kernels."
+    },
+    {
+      "word": "drift",
+      "meaning": "Subtle output changes caused by floating-point addition order changing with dynamic batching."
+    },
+    {
+      "word": "spare",
+      "meaning": "Fault-tolerant serving paths that absorb a failed GPU without halting or recomputing all memory notes."
+    }
+  ],
+  "relationships": [
+    "Optimizing raw busyness hides full-stack losses from stragglers, recompiles, and fault restarts.",
+    "Lightweight host-to-chip traces reveal the true bottleneck without distorting sub-millisecond serving latency."
+  ],
+  "mechanism": [
+    "Attach zero-perturbation eBPF probes (ProfInfer) and unified OpenXLA stack profiling (XProf).",
+    "Score fleets by ML Productivity Goodput across hardware, compiler, data, and scheduler layers (ML Fleet Efficiency).",
+    "Reproduce Tensor Core accumulation order for auditing (Hawkeye) and rebalance tensor-parallel shards on GPU faults without full KV loss (RaidServe)."
+  ],
+  "boundary": "Enforcing strict batch-invariant deterministic kernels across all production traffic trades away dynamic-packing throughput, so operators should apply strict bit-exact invariance selectively for RLVR rollouts, audits, and debugging.",
+  "precise_terms": [
+    {
+      "term": "ML Productivity Goodput (ML Fleet Efficiency)",
+      "plain_anchor": "true useful ML progress after subtracting stragglers, stalls, and fault losses"
+    },
+    {
+      "term": "eBPF Inference Profiling (ProfInfer)",
+      "plain_anchor": "lightweight OS-level tracing across host and GPU boundaries without slowing traffic"
+    },
+    {
+      "term": "Full-Stack OpenXLA Profiling (XProf)",
+      "plain_anchor": "unified host and accelerator timeline with automated bottleneck diagnosis"
+    },
+    {
+      "term": "Bit-Exact GPU-to-CPU Arithmetic Reproduction (Hawkeye)",
+      "plain_anchor": "measuring exact chip rounding and sum order to replay GPU math identically on CPUs"
+    },
+    {
+      "term": "Fault-Tolerant TP Serving (RaidServe)",
+      "plain_anchor": "keeping multi-GPU serving alive across a card failure without redoing all KV notes"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/fleet-profiling-goodput-and-resilient-serving.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/fleet-profiling-goodput-and-resilient-serving.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "99cb938597188cc1f78826a5b3422c04a175c9645a05db841022cab1d1ceb20a"
+  },
+  "challenge": "Objection: Why not just turn on full PyTorch profiler traces in production and enable deterministic flags everywhere? Check: Heavyweight profiling distorts serving tail latency, and global batch-invariant determinism sacrifices dynamic batching throughput; eBPF tracing (ProfInfer) and targeted Hawkeye verification avoid blanket overhead.",
+  "transfer": {
+    "scenario": "A hospital lab measures blood-analyzer uptime at 96%, yet patient reports are delayed by hours. Investigation shows 30% of runs are repeated after reagent tube jams, and the audit software cannot reproduce past test scores identically.",
+    "question": "Why did the 96% uptime metric mislead management, and what two measurements would expose the real loss?"
+  },
+  "rubric": {
+    "strong": "Explains that uptime counts wasted reruns as busy time (information gap); recommends tracking end-to-end valid reports per hour (goodput) and lightweight stage-by-stage tracing plus exact calculation reproducibility checks.",
+    "partial": "Notes that reruns waste time without naming the difference between uptime and goodput.",
+    "misconception": "Recommends buying more blood analyzers to push uptime from 96% to 99%."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

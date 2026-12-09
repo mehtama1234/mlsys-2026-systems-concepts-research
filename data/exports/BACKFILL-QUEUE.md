@@ -5,7 +5,8 @@ Files scanned: **40** (`39` new, `0` changed, `1` unchanged) | Existing MML pack
 
 ## Bounded Promotion Waves (4 Topics per Wave)
 
-- **Wave 1:** `raw-material`
+- **Wave 1:** `north-star`, `findings`, `papers`, `raw-material`
+- **Wave 2:** `research-deep-surveys`, `analysis`
 
 ## Cluster Inventory
 
