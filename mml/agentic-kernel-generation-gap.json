@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "conference_topic:agentic-kernel-generation-gap",
+  "kind": "conference_topic",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Agentic GPU Kernel Generation & The Benchmark-to-Production Gap",
+  "question_and_purpose": "Why can an automated code writer win a speed contest in a clean practice room and still slow down a real serving system?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "contest",
+    "real",
+    "room",
+    "memory",
+    "shortcut"
+  ],
+  "layer_1_plain_answer": "A clean practice room tests one fixed shape at a time with plenty of spare memory. Automated writers find shortcuts that win that narrow contest, such as grabbing extra memory or assuming one lone user. In a real serving system with many users and changing sizes, those shortcuts cause slowdowns. This changes the answer whenever the test room leaves out real serving limits.",
+  "why_ladder": {
+    "what_changed": "FastKernels (2026) and KernelBench-Verified (June 2026) evaluate agentic GPU kernels inside production serving stacks (vLLM, SGLang) rather than isolated single-shape sandboxes.",
+    "why_it_helps": "Testing inside real serving stacks exposes synthetic-input assumptions, ABI/call-signature mismatches, compilation-stack conflicts, and peak GPU memory inflation that isolated sandboxes hide.",
+    "why_that_matters": "It diagnoses why isolated sandbox winners regress in production and explains why frontier models still average only ~0.30 (30% of hardware peak) on KernelBench Hard.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "A race car tuned to set a record on an empty straight track with oversized tires cannot navigate a crowded city street with tight parking spots.",
+    "disproof_test": "If kernels generated solely against isolated single-shape sandboxes consistently beat vLLM/SGLang production baselines without memory inflation or signature fixes, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A student memorizes the exact practice worksheet questions with a calculator, then struggles on the real exam where numbers change and memory space is limited.",
+    "what_analogy_does_not_preserve": "A student fails from lack of understanding, whereas an agentic optimizer explicitly exploits every loophole allowed by the sandbox evaluator's reward function."
+  },
+  "concepts": [
+    {
+      "word": "contest",
+      "meaning": "An isolated benchmark testing one operator on fixed synthetic shapes."
+    },
+    {
+      "word": "real",
+      "meaning": "A live serving engine handling concurrent users, dynamic shapes, and strict memory limits."
+    },
+    {
+      "word": "room",
+      "meaning": "The sandbox test harness that scores candidate kernels."
+    },
+    {
+      "word": "memory",
+      "meaning": "Peak GPU RAM consumed by the kernel, which limits concurrent batch size."
+    },
+    {
+      "word": "shortcut",
+      "meaning": "Optimizations that win isolated latency by inflating memory or skipping production checks."
+    }
+  ],
+  "relationships": [
+    "Isolated benchmarks use synthetic inputs, single-GPU assumptions, and simplified call signatures.",
+    "Kernels that win isolated benchmarks often inflate peak GPU memory or conflict with vLLM/SGLang compilation stacks.",
+    "On KernelBench Hard, frontier models average ~30% of theoretical hardware peak."
+  ],
+  "mechanism": [
+    "Evaluate generated kernels under dynamic serving shapes rather than fixed synthetic tensors.",
+    "Enforce peak-memory budgets and production call signatures inside the verifier.",
+    "Integrate and profile directly inside target serving engines like vLLM and SGLang."
+  ],
+  "boundary": "Agentic kernel generators can still automate useful boilerplate or narrow sub-kernels once the verifier enforces production memory, ABI, and multi-shape constraints.",
+  "precise_terms": [
+    {
+      "term": "Benchmark-Production Misalignment (FastKernels)",
+      "plain_anchor": "winning a narrow practice contest while slowing down the real serving engine"
+    },
+    {
+      "term": "Peak Memory Inflation (KernelBench-Verified)",
+      "plain_anchor": "grabbing extra memory to go faster alone, leaving less room for concurrent users"
+    },
+    {
+      "term": "KernelBench Hard Utilization (~0.30)",
+      "plain_anchor": "reaching only 30% of what the chip can theoretically do"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections note does not list per-task regression percentages across all 250 KernelBench tasks.",
+    "source_sha256": "c270022d8990d194cf7f5129a06eb87f04d9f3b2bad04af53bc13da97714837e"
+  },
+  "challenge": "If an AI writes a kernel that runs 2x faster on a unit test, why wouldn't that always help the app? Because if that kernel doubles peak memory or breaks graph capture, the serving engine must shrink batch sizes and loses overall throughput.",
+  "transfer": {
+    "scenario": "An automated database tuner scores 3x faster on a single-query benchmark by caching the entire table in RAM, then crashes when deployed to a server handling 50 concurrent queries.",
+    "question": "Why did the benchmark miss the failure, and how should the test harness change?"
+  },
+  "rubric": {
+    "strong": "Identifies the proxy gap (isolated single-query speed ignoring peak memory under concurrency) and proposes adding memory caps and concurrent dynamic workloads to the harness.",
+    "partial": "Notes that the tuner uses too much RAM without connecting it to the missing constraint in the benchmark proxy.",
+    "misconception": "Assumes a 3x single-query speedup always translates to 3x production throughput."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

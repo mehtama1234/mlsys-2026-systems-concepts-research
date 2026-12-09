@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "conference_topic:gpu-non-determinism-batch-invariance",
+  "kind": "conference_topic",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "GPU Non-Determinism, Floating-Point Non-Associativity & Batch Invariance",
+  "question_and_purpose": "Why can asking the exact same deterministic AI model the exact same question twice produce two different answers?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "order",
+    "round",
+    "group",
+    "same",
+    "flip"
+  ],
+  "layer_1_plain_answer": "Computers round decimal numbers after every addition, so changing the order you add numbers slightly changes the final sum. When a busy server groups your request with different neighbors, it changes the adding order. That tiny rounding shift can flip which top word wins. This changes the answer whenever servers pack changing groups together, not when group size and order stay fixed.",
+  "why_ladder": {
+    "what_changed": "Batch-invariant inference modes (Thinking Machines, vLLM batch-invariant modes on H100+) enforce fixed parallel reduction topologies and deterministic MoE token sorting instead of batch-dependent dynamic accumulation.",
+    "why_it_helps": "Fixing the summation tree order ensures IEEE-754 rounding errors occur in the exact same sequence regardless of which other requests share the continuous batch.",
+    "why_that_matters": "It eliminates batch-neighborhood drift at temperature 0, trading peak dynamic packing throughput for reproducible auditing, RLVR training-inference alignment, and governance verification.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "If a cashier rounds every subtotal to the nearest penny, ringing up your groceries in two different orders can leave the final bill off by a cent.",
+    "disproof_test": "If dynamic continuous batching with varying batch sizes produces bitwise-identical logits to single-request execution on standard non-invariant kernels, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "Two accountants sum the same expense list, but one adds top-to-bottom while the other pairs items differently, and rounding at each step changes the final cent.",
+    "what_analogy_does_not_preserve": "Human rounding differences are tiny and harmless, whereas in a softmax over tens of thousands of tokens, a one-bit shift in logits can flip the winning next word and cascade through the entire reply."
+  },
+  "concepts": [
+    {
+      "word": "order",
+      "meaning": "The tree sequence in which parallel GPU threads add partial sums."
+    },
+    {
+      "word": "round",
+      "meaning": "Finite-precision IEEE-754 floating-point rounding after each operation."
+    },
+    {
+      "word": "group",
+      "meaning": "The dynamic batch of concurrent user requests packed together on the GPU."
+    },
+    {
+      "word": "same",
+      "meaning": "Bitwise-identical outputs whenever the same input is run."
+    },
+    {
+      "word": "flip",
+      "meaning": "A change in the top-ranked token when two candidate scores are very close."
+    }
+  ],
+  "relationships": [
+    "IEEE-754 floating-point addition is non-associative: (a + b) + c can differ from a + (b + c).",
+    "Dynamic continuous batching alters reduction order and MoE token-capacity routing across runs.",
+    "Batch-invariant kernels lock reduction order, trading peak packing throughput for bitwise reproducibility."
+  ],
+  "mechanism": [
+    "Replace batch-dependent parallel reduction trees with fixed-order reduction topologies.",
+    "Use deterministic MoE token sorting rather than race-prone capacity routing.",
+    "Accept the throughput tradeoff when reproducible audits or RLVR alignment are required."
+  ],
+  "boundary": "Enforcing batch-invariant reduction topologies reduces peak dynamic packing throughput compared to unconstrained continuous batching.",
+  "precise_terms": [
+    {
+      "term": "IEEE-754 Non-Associativity",
+      "plain_anchor": "changing the adding order slightly changes the rounded sum"
+    },
+    {
+      "term": "Batch-Neighborhood Drift",
+      "plain_anchor": "outputs shifting because different concurrent requests changed the group"
+    },
+    {
+      "term": "Batch-Invariant Kernel",
+      "plain_anchor": "locking the adding order so answers stay identical across group sizes"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections note does not report exact tokens/sec throughput penalties across every model size.",
+    "source_sha256": "8d5bf46ce0ab11a634f44cf41556475c8325e3747ff463df3aed45a08fdcadcb"
+  },
+  "challenge": "If temperature is set to 0, isn't the model already 100% deterministic? Only if the batch size and kernel execution path stay identical; changing concurrent neighbors in dynamic batching changes floating-point reduction order.",
+  "transfer": {
+    "scenario": "A financial risk engine runs on a GPU cluster with greedy selection. Overnight batch jobs match yesterday's results, but live daytime requests occasionally flip decisions depending on how many other users are online.",
+    "question": "Why do daytime answers differ from overnight runs, and what architectural fix makes daytime runs match?"
+  },
+  "rubric": {
+    "strong": "Identifies floating-point non-associativity under varying daytime batch sizes and proposes locking reduction order (batch-invariant kernels) at the cost of some peak throughput.",
+    "partial": "Blames concurrency or random seeds without naming floating-point summation order across batch sizes.",
+    "misconception": "Assumes temperature 0 or fixed random seeds guarantee identical GPU outputs across different batch sizes."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

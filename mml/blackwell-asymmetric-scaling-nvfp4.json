@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "conference_topic:blackwell-asymmetric-scaling-nvfp4",
+  "kind": "conference_topic",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Blackwell Asymmetric Scaling, TMEM, NVFP4 & FlashAttention-4",
+  "question_and_purpose": "Why does making a chip's main multiply engine much faster still leave a whole program stuck waiting on a tiny math helper?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "engine",
+    "helper",
+    "wait",
+    "balance",
+    "precision"
+  ],
+  "layer_1_plain_answer": "When one main multiply engine speeds up far faster than its side helper units, the helper becomes the new bottleneck. Moving part of that helper work onto idle main math units restores balance so the engine stops waiting. Shrinking numbers to lower precision also fits big models and long notes onto one chip. This changes the answer whenever helper units or memory limits bind before the main multiply engine.",
+  "why_ladder": {
+    "what_changed": "FlashAttention-4 offloads part of softmax exp2 computation from saturated MUFU units to underutilized FMA units using Cody-Waite range reduction and a degree-3 Horner polynomial, paired with Blackwell TMEM pipelining and NVFP4 microscaling.",
+    "why_it_helps": "Emulating exp2 on idle FMA units removes the MUFU execution stall while Tensor Memory (TMEM) asynchronous pipelining keeps 5th-gen Tensor Cores fed, and 4-bit microscaling halves weight footprint.",
+    "why_that_matters": "It breaks the asymmetric silicon ceiling on B200, reaching 1,605 TFLOPs/s (71% hardware utilization, 1.3x over cuDNN 9.13) and fitting a 70B dense model plus 128K-context KV cache on a single 192 GB GPU.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A fast chef chops vegetables ten times faster than before, but one tiny toaster slows down the whole kitchen—so the chef starts toasting bread on the idle grill.",
+    "disproof_test": "If routing softmax exp2 back exclusively through MUFU on B200 leaves FlashAttention-4 throughput at 1,605 TFLOPs/s, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A highway widens from two lanes to eight, but the single tollbooth at the exit stays one lane wide, forcing drivers to queue unless a second lane handles payments.",
+    "what_analogy_does_not_preserve": "A tollbooth lane only processes identical cars, whereas FMA emulation must preserve IEEE-754 numerical accuracy for exponentials via range reduction and polynomial coefficients."
+  },
+  "concepts": [
+    {
+      "word": "engine",
+      "meaning": "The high-throughput matrix-multiply unit on the chip."
+    },
+    {
+      "word": "helper",
+      "meaning": "Special-function math units that compute exponentials and other non-matrix steps."
+    },
+    {
+      "word": "wait",
+      "meaning": "Idle cycles while the fast multiply unit waits for exponential scores."
+    },
+    {
+      "word": "balance",
+      "meaning": "Shifting work onto idle arithmetic units so no single unit stalls the pipeline."
+    },
+    {
+      "word": "precision",
+      "meaning": "How many bits represent each stored number in weights and activations."
+    }
+  ],
+  "relationships": [
+    "Asymmetric scaling makes matrix-multiply throughput outpace MUFU exponential throughput and shared-memory bandwidth on B200.",
+    "Offloading exp2 via FMA software emulation shifts work from saturated MUFU units to underutilized FMA pipelines.",
+    "MXFP4/NVFP4 quantization shrinks a 70B model's weights to ~35 GB, leaving >100 GB headroom on a 192 GB B200."
+  ],
+  "mechanism": [
+    "Apply Cody-Waite range reduction and a degree-3 Horner polynomial on FMA units to compute exp2.",
+    "Pipeline Tensor Core execution with Blackwell Tensor Memory (TMEM) asynchronously.",
+    "Store weights in hardware-microscaled NVFP4/MXFP4, falling back to FP8 on calibration-sensitive domain fine-tunes."
+  ],
+  "boundary": "Domain-specific fine-tunes can suffer perplexity degradation under 4-bit MXFP4/NVFP4 quantization, requiring fallback to FP8.",
+  "precise_terms": [
+    {
+      "term": "Asymmetric Hardware Scaling",
+      "plain_anchor": "main multiply engine speeding up faster than side helper units"
+    },
+    {
+      "term": "MUFU exp2 Offload (Cody-Waite + Horner)",
+      "plain_anchor": "moving exponential helper work onto idle main math units"
+    },
+    {
+      "term": "NVFP4 / MXFP4 Microscaling",
+      "plain_anchor": "packing numbers into tiny 4-bit precision with shared group scales"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections note does not enumerate exact perplexity deltas for every domain-specific fine-tune that requires FP8 fallback.",
+    "source_sha256": "2d9d235c6f94e92907ddcbcb6f424d79f01c25e77224f20af4adfbed652d76a5"
+  },
+  "challenge": "Wait—isn't emulating exp2 in software always slower than dedicated hardware? Not when dedicated MUFU units are saturated while FMA units sit idle under asymmetric chip scaling.",
+  "transfer": {
+    "scenario": "A photo app upgrades its image filter chip so color blending is 4x faster, but its single rounding unit stays the same speed and stalls every frame while general-purpose adders sit idle.",
+    "question": "Why did the 4x chip upgrade fail to speed up the app, and how can software restore balance?"
+  },
+  "rubric": {
+    "strong": "Identifies the asymmetric unit bottleneck at the rounding unit and proposes emulating/offloading rounding work onto the idle general-purpose adders.",
+    "partial": "Notes that the rounding unit is slow without suggesting offloading work to idle units.",
+    "misconception": "Assumes upgrading the main color-blending unit automatically speeds up the whole pipeline 4x."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

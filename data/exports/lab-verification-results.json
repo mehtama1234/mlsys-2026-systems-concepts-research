@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-09T16:18:52+00:00",
+  "lab_count": 4,
+  "labs": [
+    {
+      "lab_id": "lab01_blackwell_asymmetric_scaling_nvfp4",
+      "title": "FlashAttention-4 FMA exp2 Approximation & 70B MXFP4 B200 Footprint",
+      "passed": true,
+      "metrics": {
+        "fa4_exp2_max_rel_error": 9.6e-05,
+        "b200_hbm3e_gb": 192.0,
+        "mxfp4_70b_weights_gb": 35.0,
+        "kv_cache_128k_32streams_gb": 50.0,
+        "remaining_headroom_gb": 107.0,
+        "fa4_b200_tflops": 1605.0
+      }
+    },
+    {
+      "lab_id": "lab02_thunderkittens_hipkittens_parallelkittens",
+      "title": "Intra-SM vs Inter-SM Overlap Regime Across Collective Primitives",
+      "passed": true,
+      "metrics": {
+        "reduce_scatter_best_mode": "intra_sm",
+        "reduce_scatter_speedup_vs_none": 1.458,
+        "all_reduce_best_mode": "inter_sm",
+        "all_reduce_speedup_vs_none": 1.384,
+        "all_reduce_intra_sm_regression_ratio": 0.382
+      }
+    },
+    {
+      "lab_id": "lab03_agentic_kernel_generation_gap",
+      "title": "Benchmark-to-Production Gap: Sandbox Speedup vs. Peak Memory Inflation",
+      "passed": true,
+      "metrics": {
+        "sandbox_speedup": 1.8,
+        "base_max_concurrent_batch": 80,
+        "agent_max_concurrent_batch": 25,
+        "base_prod_req_per_sec": 80000.0,
+        "agent_prod_req_per_sec": 45000.0,
+        "production_throughput_ratio": 0.562
+      }
+    },
+    {
+      "lab_id": "lab04_gpu_non_determinism_batch_invariance",
+      "title": "IEEE-754 Non-Associativity & Greedy Token Flips Across Reduction Trees",
+      "passed": true,
+      "metrics": {
+        "trials": 200,
+        "greedy_token_flips": 85,
+        "flip_rate_pct": 42.5,
+        "max_float64_sum_diff": "7.276e-11"
+      }
+    }
+  ]
+}

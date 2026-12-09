@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "conference_topic:thunderkittens-hipkittens-parallelkittens",
+  "kind": "conference_topic",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "ThunderKittens, HipKittens & ParallelKittens Overlap Regime",
+  "question_and_purpose": "Why can sharing workers between math and delivery make a job much faster for one delivery pattern and three times slower for another?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "worker",
+    "math",
+    "delivery",
+    "share",
+    "clash"
+  ],
+  "layer_1_plain_answer": "When delivery takes over half the total time, overlapping delivery with math hides waiting. Sharing the same workers works well for simple one-way drops, but heavy two-way exchanges cause workers to clash and stall. Dedicating separate workers to heavy deliveries prevents that clash. This changes the answer whenever the communication pattern shifts from one-way to two-way.",
+  "why_ladder": {
+    "what_changed": "ParallelKittens systematically compares Intra-SM overlap (sharing SMs between compute and communication) against Inter-SM overlap (dedicating separate SMs to communication) across collective primitives, while ThunderKittens 2.0 and HipKittens provide tile-centric kernels across NVIDIA and AMD GPUs.",
+    "why_it_helps": "Matching the overlap regime to the collective's resource pressure avoids SM register/occupancy contention on heavy two-phase All-Reduce while maximizing SM utilization on lighter Reduce-Scatter.",
+    "why_that_matters": "On 8xH100 (N=32,768), Intra-SM wins GEMM+Reduce-Scatter (743.7 vs 618.1 TFLOP/s), whereas Intra-SM catastrophically regresses on GEMM+All-Reduce (172.3 vs 623.9 TFLOP/s for Inter-SM).",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Having line cooks also hand out single takeout bags works smoothly, but if cooks also have to run a full two-way inventory swap with every other kitchen, they stop cooking and burn the pans.",
+    "disproof_test": "If Intra-SM overlap outperforms Inter-SM overlap on 8xH100 BF16 GEMM + All-Reduce at N=32,768, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A warehouse crew either helps load one outgoing truck between packing boxes, or tries to run a full cross-dock exchange with eight trucks while still packing.",
+    "what_analogy_does_not_preserve": "Human crews lose time walking between stations, whereas GPU SMs clash over hardware registers, shared memory, and warp scheduling slots."
+  },
+  "concepts": [
+    {
+      "word": "worker",
+      "meaning": "A streaming multiprocessor (SM) on the GPU that executes thread blocks."
+    },
+    {
+      "word": "math",
+      "meaning": "Matrix multiplication compute running on tensor cores."
+    },
+    {
+      "word": "delivery",
+      "meaning": "Collective communication moving partial results between GPUs."
+    },
+    {
+      "word": "share",
+      "meaning": "Running compute and communication inside the same SM."
+    },
+    {
+      "word": "clash",
+      "meaning": "Resource contention that drops throughput below running steps sequentially."
+    }
+  ],
+  "relationships": [
+    "Collective communication can consume over half of execution time in large distributed workloads.",
+    "Intra-SM overlap wins for GEMM + Reduce-Scatter (743.7 vs 510.1 TFLOP/s baseline) but crashes GEMM + All-Reduce to 172.3 TFLOP/s.",
+    "Inter-SM overlap isolates heavy All-Reduce traffic on dedicated SMs, achieving 623.9 TFLOP/s."
+  ],
+  "mechanism": [
+    "Write tile-centric kernels (ThunderKittens / HipKittens) targeting hardware tiles on NVIDIA or AMD GPUs.",
+    "Use Intra-SM overlap when communication is lightweight Reduce-Scatter.",
+    "Switch to Inter-SM overlap with dedicated communication SMs when running heavy All-Reduce."
+  ],
+  "boundary": "Measured 8xH100 results are at N=32,768; optimal SM partitioning ratios depend on message size, collective algorithm, and interconnect topology.",
+  "precise_terms": [
+    {
+      "term": "Intra-SM Overlap",
+      "plain_anchor": "sharing the same workers for math and delivery"
+    },
+    {
+      "term": "Inter-SM Overlap",
+      "plain_anchor": "dedicating separate workers for delivery so math never clashes"
+    },
+    {
+      "term": "Tile-Centric Kernel DSL (ThunderKittens / HipKittens)",
+      "plain_anchor": "writing compact block-level programs across NVIDIA and AMD chips"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/thunderkittens-hipkittens-parallelkittens-ecosystem.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections note does not sweep all message sizes, RoCE vs NVLink topologies, or Blackwell B200 numbers for ParallelKittens.",
+    "source_sha256": "fdba001e424b59856d328b0af1587ca22d77183306249dac75118893f9484c99"
+  },
+  "challenge": "Isn't overlapping compute and communication always better than running them one after another? Not if they fight over the same SMs: on 8xH100 GEMM + All-Reduce, Intra-SM overlap drops throughput from 450.9 TFLOP/s (no overlap) down to 172.3 TFLOP/s.",
+  "transfer": {
+    "scenario": "A multi-node simulation overlaps matrix math with network exchanges. Sharing cores speeds up a one-way scatter step by 40%, so the team applies the exact same sharing rule to a heavier two-way global sync and throughput drops by half.",
+    "question": "Why did the same sharing rule help one step and hurt the other, and what schedule fixes the global sync?"
+  },
+  "rubric": {
+    "strong": "Explains that the heavier two-way sync creates resource contention on shared cores and proposes dedicating separate cores (Inter-SM style) to isolate communication from compute.",
+    "partial": "Notices that the global sync is heavier without explaining core contention or proposing dedicated communication cores.",
+    "misconception": "Assumes any overlap strategy always beats sequential execution."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

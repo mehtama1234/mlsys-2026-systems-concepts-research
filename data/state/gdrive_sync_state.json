@@ -1,0 +1,68 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1TcuUyN8RY_Il8aSSCwfcxDI1eh2UYUZ4",
+  "files": {
+    "agentic-kernel-generation-gap-clean-writeup.md": {
+      "id": "1e7cqbUfR0fSJ75m8nJvCUhTBIowd3FpcqqJRZETL60Q",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:57+00:00"
+    },
+    "agentic-kernel-generation-gap-notebooklm-source.md": {
+      "id": "1SNNWv8e7kH4FeDAsz1BcE-s_PCd2kQgBkv4SV8_cShM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:00+00:00"
+    },
+    "blackwell-asymmetric-scaling-nvfp4-clean-writeup.md": {
+      "id": "1ee38_U5c8T0YGwwIEz5ceoVm3BEys8nhm_lA38tl7Zg",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:03+00:00"
+    },
+    "blackwell-asymmetric-scaling-nvfp4-notebooklm-source.md": {
+      "id": "1z9k8w4gD-6Oq_7gMiQUmx6WMzPl0PREfwheESBcg10k",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:05+00:00"
+    },
+    "gpu-non-determinism-batch-invariance-clean-writeup.md": {
+      "id": "1cQTIb4bcgTnyXKTcjhnXe3RzyNbVy377ZzfGEncr9zM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:07+00:00"
+    },
+    "gpu-non-determinism-batch-invariance-notebooklm-source.md": {
+      "id": "1lL0U8QYTXY-V89oXYmFQD_xR6Rx3C02tHDTom1U3p7U",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:10+00:00"
+    },
+    "thunderkittens-hipkittens-parallelkittens-clean-writeup.md": {
+      "id": "1PwYkNKqLlEvEPH2EXRcQFe8v9Oq7soEKPH5eiBUd9tY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:17+00:00"
+    },
+    "thunderkittens-hipkittens-parallelkittens-notebooklm-source.md": {
+      "id": "1xAKR2P56hjzGaxz-8zRuh4AKG4O4P0RLmmVwpQv2rrI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:19+00:00"
+    },
+    "agentic-kernel-generation-gap-podcast-prompt.txt": {
+      "id": "1b-mgaVsGRnf-NLgA5uEqBbHgc9A8sOVS",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:20+00:00"
+    },
+    "blackwell-asymmetric-scaling-nvfp4-podcast-prompt.txt": {
+      "id": "1CvmO6VtAF_rtFbJSJk54g3Xxx3Sr1Feb",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:21+00:00"
+    },
+    "gpu-non-determinism-batch-invariance-podcast-prompt.txt": {
+      "id": "1PNQmu0R1XhvrcVG_UI1XS4Hn4DM4KewS",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:22+00:00"
+    },
+    "thunderkittens-hipkittens-parallelkittens-podcast-prompt.txt": {
+      "id": "1gIJpbB_9tVLb91nt0RMebdPtxZSvGV83",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:23+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1TcuUyN8RY_Il8aSSCwfcxDI1eh2UYUZ4",
+  "updated_at": "2026-12-09T16:19:23+00:00"
+}

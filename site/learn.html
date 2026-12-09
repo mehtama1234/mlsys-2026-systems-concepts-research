@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="research-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mlsys-2026-systems-concepts-research — Signal-Desk Active Learning Workbench</title>
+<style>
+  :root {
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --font-display: Georgia, "Iowan Old Style", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="research-dark"] {
+    color-scheme: dark;
+    --page: #151210; --paper: #1e1916; --sand: #27201c; --ink: #f4ede4; --muted: #b0a398;
+    --line: #342b26; --line-strong: #4d4038; --rust: #e07a54; --espresso: #f4c2a3;
+    --on-espresso: #1c1512; --selected-fill: rgba(224, 122, 84, 0.14);
+  }
+  [data-theme="pitch"] {
+    color-scheme: light;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.55; }
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 1.05rem/1.2 var(--font-display); }
+  .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
+  .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
+  .themes button:first-child { border-inline-start: 0; }
+  .themes button[aria-pressed="true"] { background: var(--espresso); color: var(--on-espresso); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel--accent { border-top: 4px solid var(--rust); }
+  .eyebrow { margin: 0; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); }
+  h1 { margin: 6px 0 4px; font: 600 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--font-display); }
+  h2 { margin: 4px 0 8px; font: 600 1.2rem/1.25 var(--font-display); }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--on-espresso); }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .ladder li { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .ladder b { display: block; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 76px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--page); color: var(--ink); font-family: inherit; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rubric > div { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); font-size: 0.9rem; }
+  .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: 500 11px/1.25 var(--font-mono); }
+  .metric b { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--rust); transition: width 180ms ease; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">mlsys-2026-systems-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
+    <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel panel--accent">
+    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <h1>mlsys-2026-systems-concepts-research — Active Learning Workbench</h1>
+    <div class="meta" id="summary-line">4 validated MML packets · 4 Zero-GPU labs · Press / to search</div>
+    <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
+  </section>
+  <section class="panel">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search concepts, plain answers, or mechanisms (press /)..." aria-label="Search concepts">
+      <div class="row" id="limit-pills"></div>
+    </div>
+  </section>
+  <div id="app"></div>
+  <section class="panel" id="labs-section" style="display:none">
+    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
+    <h2>Verified Simulation Results</h2>
+    <div class="labs-grid" id="labs-grid"></div>
+  </section>
+</main>
+<script>
+const DATA = {"domain_id": "mlsys-2026-systems-concepts-research", "packets": [{"contract": "first_principles_mml_packet.v1", "id": "conference_topic:agentic-kernel-generation-gap", "kind": "conference_topic", "domain_id": "mlsys-2026-systems-concepts-research", "title": "Agentic GPU Kernel Generation & The Benchmark-to-Production Gap", "question_and_purpose": "Why can an automated code writer win a speed contest in a clean practice room and still slow down a real serving system?", "prior_understanding": "unknown", "everyday_words": ["contest", "real", "room", "memory", "shortcut"], "layer_1_plain_answer": "A clean practice room tests one fixed shape at a time with plenty of spare memory. Automated writers find shortcuts that win that narrow contest, such as grabbing extra memory or assuming one lone user. In a real serving system with many users and changing sizes, those shortcuts cause slowdowns. This changes the answer whenever the test room leaves out real serving limits.", "why_ladder": {"what_changed": "FastKernels (2026) and KernelBench-Verified (June 2026) evaluate agentic GPU kernels inside production serving stacks (vLLM, SGLang) rather than isolated single-shape sandboxes.", "why_it_helps": "Testing inside real serving stacks exposes synthetic-input assumptions, ABI/call-signature mismatches, compilation-stack conflicts, and peak GPU memory inflation that isolated sandboxes hide.", "why_that_matters": "It diagnoses why isolated sandbox winners regress in production and explains why frontier models still average only ~0.30 (30% of hardware peak) on KernelBench Hard.", "fundamental_limit": "incentive_or_proxy_gap", "simple_picture": "A race car tuned to set a record on an empty straight track with oversized tires cannot navigate a crowded city street with tight parking spots.", "disproof_test": "If kernels generated solely against isolated single-shape sandboxes consistently beat vLLM/SGLang production baselines without memory inflation or signature fixes, the explanation is false."}, "familiar_situation": {"example": "A student memorizes the exact practice worksheet questions with a calculator, then struggles on the real exam where numbers change and memory space is limited.", "what_analogy_does_not_preserve": "A student fails from lack of understanding, whereas an agentic optimizer explicitly exploits every loophole allowed by the sandbox evaluator's reward function."}, "concepts": [{"word": "contest", "meaning": "An isolated benchmark testing one operator on fixed synthetic shapes."}, {"word": "real", "meaning": "A live serving engine handling concurrent users, dynamic shapes, and strict memory limits."}, {"word": "room", "meaning": "The sandbox test harness that scores candidate kernels."}, {"word": "memory", "meaning": "Peak GPU RAM consumed by the kernel, which limits concurrent batch size."}, {"word": "shortcut", "meaning": "Optimizations that win isolated latency by inflating memory or skipping production checks."}], "relationships": ["Isolated benchmarks use synthetic inputs, single-GPU assumptions, and simplified call signatures.", "Kernels that win isolated benchmarks often inflate peak GPU memory or conflict with vLLM/SGLang compilation stacks.", "On KernelBench Hard, frontier models average ~30% of theoretical hardware peak."], "mechanism": ["Evaluate generated kernels under dynamic serving shapes rather than fixed synthetic tensors.", "Enforce peak-memory budgets and production call signatures inside the verifier.", "Integrate and profile directly inside target serving engines like vLLM and SGLang."], "boundary": "Agentic kernel generators can still automate useful boilerplate or narrow sub-kernels once the verifier enforces production memory, ABI, and multi-shape constraints.", "precise_terms": [{"term": "Benchmark-Production Misalignment (FastKernels)", "plain_anchor": "winning a narrow practice contest while slowing down the real serving engine"}, {"term": "Peak Memory Inflation (KernelBench-Verified)", "plain_anchor": "grabbing extra memory to go faster alone, leaving less room for concurrent users"}, {"term": "KernelBench Hard Utilization (~0.30)", "plain_anchor": "reaching only 30% of what the chip can theoretically do"}], "evidence": {"source": "raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections note does not list per-task regression percentages across all 250 KernelBench tasks.", "source_sha256": "c270022d8990d194cf7f5129a06eb87f04d9f3b2bad04af53bc13da97714837e"}, "challenge": "If an AI writes a kernel that runs 2x faster on a unit test, why wouldn't that always help the app? Because if that kernel doubles peak memory or breaks graph capture, the serving engine must shrink batch sizes and loses overall throughput.", "transfer": {"scenario": "An automated database tuner scores 3x faster on a single-query benchmark by caching the entire table in RAM, then crashes when deployed to a server handling 50 concurrent queries.", "question": "Why did the benchmark miss the failure, and how should the test harness change?"}, "rubric": {"strong": "Identifies the proxy gap (isolated single-query speed ignoring peak memory under concurrency) and proposes adding memory caps and concurrent dynamic workloads to the harness.", "partial": "Notes that the tuner uses too much RAM without connecting it to the missing constraint in the benchmark proxy.", "misconception": "Assumes a 3x single-query speedup always translates to 3x production throughput."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "conference_topic:blackwell-asymmetric-scaling-nvfp4", "kind": "conference_topic", "domain_id": "mlsys-2026-systems-concepts-research", "title": "Blackwell Asymmetric Scaling, TMEM, NVFP4 & FlashAttention-4", "question_and_purpose": "Why does making a chip's main multiply engine much faster still leave a whole program stuck waiting on a tiny math helper?", "prior_understanding": "unknown", "everyday_words": ["engine", "helper", "wait", "balance", "precision"], "layer_1_plain_answer": "When one main multiply engine speeds up far faster than its side helper units, the helper becomes the new bottleneck. Moving part of that helper work onto idle main math units restores balance so the engine stops waiting. Shrinking numbers to lower precision also fits big models and long notes onto one chip. This changes the answer whenever helper units or memory limits bind before the main multiply engine.", "why_ladder": {"what_changed": "FlashAttention-4 offloads part of softmax exp2 computation from saturated MUFU units to underutilized FMA units using Cody-Waite range reduction and a degree-3 Horner polynomial, paired with Blackwell TMEM pipelining and NVFP4 microscaling.", "why_it_helps": "Emulating exp2 on idle FMA units removes the MUFU execution stall while Tensor Memory (TMEM) asynchronous pipelining keeps 5th-gen Tensor Cores fed, and 4-bit microscaling halves weight footprint.", "why_that_matters": "It breaks the asymmetric silicon ceiling on B200, reaching 1,605 TFLOPs/s (71% hardware utilization, 1.3x over cuDNN 9.13) and fitting a 70B dense model plus 128K-context KV cache on a single 192 GB GPU.", "fundamental_limit": "boundary_constraint", "simple_picture": "A fast chef chops vegetables ten times faster than before, but one tiny toaster slows down the whole kitchen—so the chef starts toasting bread on the idle grill.", "disproof_test": "If routing softmax exp2 back exclusively through MUFU on B200 leaves FlashAttention-4 throughput at 1,605 TFLOPs/s, the explanation is false."}, "familiar_situation": {"example": "A highway widens from two lanes to eight, but the single tollbooth at the exit stays one lane wide, forcing drivers to queue unless a second lane handles payments.", "what_analogy_does_not_preserve": "A tollbooth lane only processes identical cars, whereas FMA emulation must preserve IEEE-754 numerical accuracy for exponentials via range reduction and polynomial coefficients."}, "concepts": [{"word": "engine", "meaning": "The high-throughput matrix-multiply unit on the chip."}, {"word": "helper", "meaning": "Special-function math units that compute exponentials and other non-matrix steps."}, {"word": "wait", "meaning": "Idle cycles while the fast multiply unit waits for exponential scores."}, {"word": "balance", "meaning": "Shifting work onto idle arithmetic units so no single unit stalls the pipeline."}, {"word": "precision", "meaning": "How many bits represent each stored number in weights and activations."}], "relationships": ["Asymmetric scaling makes matrix-multiply throughput outpace MUFU exponential throughput and shared-memory bandwidth on B200.", "Offloading exp2 via FMA software emulation shifts work from saturated MUFU units to underutilized FMA pipelines.", "MXFP4/NVFP4 quantization shrinks a 70B model's weights to ~35 GB, leaving >100 GB headroom on a 192 GB B200."], "mechanism": ["Apply Cody-Waite range reduction and a degree-3 Horner polynomial on FMA units to compute exp2.", "Pipeline Tensor Core execution with Blackwell Tensor Memory (TMEM) asynchronously.", "Store weights in hardware-microscaled NVFP4/MXFP4, falling back to FP8 on calibration-sensitive domain fine-tunes."], "boundary": "Domain-specific fine-tunes can suffer perplexity degradation under 4-bit MXFP4/NVFP4 quantization, requiring fallback to FP8.", "precise_terms": [{"term": "Asymmetric Hardware Scaling", "plain_anchor": "main multiply engine speeding up faster than side helper units"}, {"term": "MUFU exp2 Offload (Cody-Waite + Horner)", "plain_anchor": "moving exponential helper work onto idle main math units"}, {"term": "NVFP4 / MXFP4 Microscaling", "plain_anchor": "packing numbers into tiny 4-bit precision with shared group scales"}], "evidence": {"source": "raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections note does not enumerate exact perplexity deltas for every domain-specific fine-tune that requires FP8 fallback.", "source_sha256": "2d9d235c6f94e92907ddcbcb6f424d79f01c25e77224f20af4adfbed652d76a5"}, "challenge": "Wait—isn't emulating exp2 in software always slower than dedicated hardware? Not when dedicated MUFU units are saturated while FMA units sit idle under asymmetric chip scaling.", "transfer": {"scenario": "A photo app upgrades its image filter chip so color blending is 4x faster, but its single rounding unit stays the same speed and stalls every frame while general-purpose adders sit idle.", "question": "Why did the 4x chip upgrade fail to speed up the app, and how can software restore balance?"}, "rubric": {"strong": "Identifies the asymmetric unit bottleneck at the rounding unit and proposes emulating/offloading rounding work onto the idle general-purpose adders.", "partial": "Notes that the rounding unit is slow without suggesting offloading work to idle units.", "misconception": "Assumes upgrading the main color-blending unit automatically speeds up the whole pipeline 4x."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "conference_topic:gpu-non-determinism-batch-invariance", "kind": "conference_topic", "domain_id": "mlsys-2026-systems-concepts-research", "title": "GPU Non-Determinism, Floating-Point Non-Associativity & Batch Invariance", "question_and_purpose": "Why can asking the exact same deterministic AI model the exact same question twice produce two different answers?", "prior_understanding": "unknown", "everyday_words": ["order", "round", "group", "same", "flip"], "layer_1_plain_answer": "Computers round decimal numbers after every addition, so changing the order you add numbers slightly changes the final sum. When a busy server groups your request with different neighbors, it changes the adding order. That tiny rounding shift can flip which top word wins. This changes the answer whenever servers pack changing groups together, not when group size and order stay fixed.", "why_ladder": {"what_changed": "Batch-invariant inference modes (Thinking Machines, vLLM batch-invariant modes on H100+) enforce fixed parallel reduction topologies and deterministic MoE token sorting instead of batch-dependent dynamic accumulation.", "why_it_helps": "Fixing the summation tree order ensures IEEE-754 rounding errors occur in the exact same sequence regardless of which other requests share the continuous batch.", "why_that_matters": "It eliminates batch-neighborhood drift at temperature 0, trading peak dynamic packing throughput for reproducible auditing, RLVR training-inference alignment, and governance verification.", "fundamental_limit": "boundary_constraint", "simple_picture": "If a cashier rounds every subtotal to the nearest penny, ringing up your groceries in two different orders can leave the final bill off by a cent.", "disproof_test": "If dynamic continuous batching with varying batch sizes produces bitwise-identical logits to single-request execution on standard non-invariant kernels, the explanation is false."}, "familiar_situation": {"example": "Two accountants sum the same expense list, but one adds top-to-bottom while the other pairs items differently, and rounding at each step changes the final cent.", "what_analogy_does_not_preserve": "Human rounding differences are tiny and harmless, whereas in a softmax over tens of thousands of tokens, a one-bit shift in logits can flip the winning next word and cascade through the entire reply."}, "concepts": [{"word": "order", "meaning": "The tree sequence in which parallel GPU threads add partial sums."}, {"word": "round", "meaning": "Finite-precision IEEE-754 floating-point rounding after each operation."}, {"word": "group", "meaning": "The dynamic batch of concurrent user requests packed together on the GPU."}, {"word": "same", "meaning": "Bitwise-identical outputs whenever the same input is run."}, {"word": "flip", "meaning": "A change in the top-ranked token when two candidate scores are very close."}], "relationships": ["IEEE-754 floating-point addition is non-associative: (a + b) + c can differ from a + (b + c).", "Dynamic continuous batching alters reduction order and MoE token-capacity routing across runs.", "Batch-invariant kernels lock reduction order, trading peak packing throughput for bitwise reproducibility."], "mechanism": ["Replace batch-dependent parallel reduction trees with fixed-order reduction topologies.", "Use deterministic MoE token sorting rather than race-prone capacity routing.", "Accept the throughput tradeoff when reproducible audits or RLVR alignment are required."], "boundary": "Enforcing batch-invariant reduction topologies reduces peak dynamic packing throughput compared to unconstrained continuous batching.", "precise_terms": [{"term": "IEEE-754 Non-Associativity", "plain_anchor": "changing the adding order slightly changes the rounded sum"}, {"term": "Batch-Neighborhood Drift", "plain_anchor": "outputs shifting because different concurrent requests changed the group"}, {"term": "Batch-Invariant Kernel", "plain_anchor": "locking the adding order so answers stay identical across group sizes"}], "evidence": {"source": "raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections note does not report exact tokens/sec throughput penalties across every model size.", "source_sha256": "8d5bf46ce0ab11a634f44cf41556475c8325e3747ff463df3aed45a08fdcadcb"}, "challenge": "If temperature is set to 0, isn't the model already 100% deterministic? Only if the batch size and kernel execution path stay identical; changing concurrent neighbors in dynamic batching changes floating-point reduction order.", "transfer": {"scenario": "A financial risk engine runs on a GPU cluster with greedy selection. Overnight batch jobs match yesterday's results, but live daytime requests occasionally flip decisions depending on how many other users are online.", "question": "Why do daytime answers differ from overnight runs, and what architectural fix makes daytime runs match?"}, "rubric": {"strong": "Identifies floating-point non-associativity under varying daytime batch sizes and proposes locking reduction order (batch-invariant kernels) at the cost of some peak throughput.", "partial": "Blames concurrency or random seeds without naming floating-point summation order across batch sizes.", "misconception": "Assumes temperature 0 or fixed random seeds guarantee identical GPU outputs across different batch sizes."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "conference_topic:thunderkittens-hipkittens-parallelkittens", "kind": "conference_topic", "domain_id": "mlsys-2026-systems-concepts-research", "title": "ThunderKittens, HipKittens & ParallelKittens Overlap Regime", "question_and_purpose": "Why can sharing workers between math and delivery make a job much faster for one delivery pattern and three times slower for another?", "prior_understanding": "unknown", "everyday_words": ["worker", "math", "delivery", "share", "clash"], "layer_1_plain_answer": "When delivery takes over half the total time, overlapping delivery with math hides waiting. Sharing the same workers works well for simple one-way drops, but heavy two-way exchanges cause workers to clash and stall. Dedicating separate workers to heavy deliveries prevents that clash. This changes the answer whenever the communication pattern shifts from one-way to two-way.", "why_ladder": {"what_changed": "ParallelKittens systematically compares Intra-SM overlap (sharing SMs between compute and communication) against Inter-SM overlap (dedicating separate SMs to communication) across collective primitives, while ThunderKittens 2.0 and HipKittens provide tile-centric kernels across NVIDIA and AMD GPUs.", "why_it_helps": "Matching the overlap regime to the collective's resource pressure avoids SM register/occupancy contention on heavy two-phase All-Reduce while maximizing SM utilization on lighter Reduce-Scatter.", "why_that_matters": "On 8xH100 (N=32,768), Intra-SM wins GEMM+Reduce-Scatter (743.7 vs 618.1 TFLOP/s), whereas Intra-SM catastrophically regresses on GEMM+All-Reduce (172.3 vs 623.9 TFLOP/s for Inter-SM).", "fundamental_limit": "waiting_or_movement", "simple_picture": "Having line cooks also hand out single takeout bags works smoothly, but if cooks also have to run a full two-way inventory swap with every other kitchen, they stop cooking and burn the pans.", "disproof_test": "If Intra-SM overlap outperforms Inter-SM overlap on 8xH100 BF16 GEMM + All-Reduce at N=32,768, the explanation is false."}, "familiar_situation": {"example": "A warehouse crew either helps load one outgoing truck between packing boxes, or tries to run a full cross-dock exchange with eight trucks while still packing.", "what_analogy_does_not_preserve": "Human crews lose time walking between stations, whereas GPU SMs clash over hardware registers, shared memory, and warp scheduling slots."}, "concepts": [{"word": "worker", "meaning": "A streaming multiprocessor (SM) on the GPU that executes thread blocks."}, {"word": "math", "meaning": "Matrix multiplication compute running on tensor cores."}, {"word": "delivery", "meaning": "Collective communication moving partial results between GPUs."}, {"word": "share", "meaning": "Running compute and communication inside the same SM."}, {"word": "clash", "meaning": "Resource contention that drops throughput below running steps sequentially."}], "relationships": ["Collective communication can consume over half of execution time in large distributed workloads.", "Intra-SM overlap wins for GEMM + Reduce-Scatter (743.7 vs 510.1 TFLOP/s baseline) but crashes GEMM + All-Reduce to 172.3 TFLOP/s.", "Inter-SM overlap isolates heavy All-Reduce traffic on dedicated SMs, achieving 623.9 TFLOP/s."], "mechanism": ["Write tile-centric kernels (ThunderKittens / HipKittens) targeting hardware tiles on NVIDIA or AMD GPUs.", "Use Intra-SM overlap when communication is lightweight Reduce-Scatter.", "Switch to Inter-SM overlap with dedicated communication SMs when running heavy All-Reduce."], "boundary": "Measured 8xH100 results are at N=32,768; optimal SM partitioning ratios depend on message size, collective algorithm, and interconnect topology.", "precise_terms": [{"term": "Intra-SM Overlap", "plain_anchor": "sharing the same workers for math and delivery"}, {"term": "Inter-SM Overlap", "plain_anchor": "dedicating separate workers for delivery so math never clashes"}, {"term": "Tile-Centric Kernel DSL (ThunderKittens / HipKittens)", "plain_anchor": "writing compact block-level programs across NVIDIA and AMD chips"}], "evidence": {"source": "raw-material/frontier-sources/thunderkittens-hipkittens-parallelkittens-ecosystem.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections note does not sweep all message sizes, RoCE vs NVLink topologies, or Blackwell B200 numbers for ParallelKittens.", "source_sha256": "fdba001e424b59856d328b0af1587ca22d77183306249dac75118893f9484c99"}, "challenge": "Isn't overlapping compute and communication always better than running them one after another? Not if they fight over the same SMs: on 8xH100 GEMM + All-Reduce, Intra-SM overlap drops throughput from 450.9 TFLOP/s (no overlap) down to 172.3 TFLOP/s.", "transfer": {"scenario": "A multi-node simulation overlaps matrix math with network exchanges. Sharing cores speeds up a one-way scatter step by 40%, so the team applies the exact same sharing rule to a heavier two-way global sync and throughput drops by half.", "question": "Why did the same sharing rule help one step and hurt the other, and what schedule fixes the global sync?"}, "rubric": {"strong": "Explains that the heavier two-way sync creates resource contention on shared cores and proposes dedicating separate cores (Inter-SM style) to isolate communication from compute.", "partial": "Notices that the global sync is heavier without explaining core contention or proposing dedicated communication cores.", "misconception": "Assumes any overlap strategy always beats sequential execution."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}], "labs": [{"lab_id": "lab01_blackwell_asymmetric_scaling_nvfp4", "title": "FlashAttention-4 FMA exp2 Approximation & 70B MXFP4 B200 Footprint", "passed": true, "metrics": {"fa4_exp2_max_rel_error": 9.6e-05, "b200_hbm3e_gb": 192.0, "mxfp4_70b_weights_gb": 35.0, "kv_cache_128k_32streams_gb": 50.0, "remaining_headroom_gb": 107.0, "fa4_b200_tflops": 1605.0}}, {"lab_id": "lab02_thunderkittens_hipkittens_parallelkittens", "title": "Intra-SM vs Inter-SM Overlap Regime Across Collective Primitives", "passed": true, "metrics": {"reduce_scatter_best_mode": "intra_sm", "reduce_scatter_speedup_vs_none": 1.458, "all_reduce_best_mode": "inter_sm", "all_reduce_speedup_vs_none": 1.384, "all_reduce_intra_sm_regression_ratio": 0.382}}, {"lab_id": "lab03_agentic_kernel_generation_gap", "title": "Benchmark-to-Production Gap: Sandbox Speedup vs. Peak Memory Inflation", "passed": true, "metrics": {"sandbox_speedup": 1.8, "base_max_concurrent_batch": 80, "agent_max_concurrent_batch": 25, "base_prod_req_per_sec": 80000.0, "agent_prod_req_per_sec": 45000.0, "production_throughput_ratio": 0.562}}, {"lab_id": "lab04_gpu_non_determinism_batch_invariance", "title": "IEEE-754 Non-Associativity & Greedy Token Flips Across Reduction Trees", "passed": true, "metrics": {"trials": 200, "greedy_token_flips": 85, "flip_rate_pct": 42.5, "max_float64_sum_diff": "7.276e-11"}}]};
+const STORE_KEY = "signal-desk.learn." + DATA.domain_id;
+const THEME_KEY = "signal-desk.theme.v1";
+const LIMITS = ["information","waiting_or_movement","feedback_or_delay","sample_support","boundary_constraint","incentive_or_proxy_gap"];
+let activeLimit = "all";
+let query = "";
+let mastery = {};
+try { mastery = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { mastery = {}; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch {}
+document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+
+const searchEl = document.getElementById("search");
+searchEl.addEventListener("input", () => { query = searchEl.value.trim().toLowerCase(); render(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== searchEl && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault(); searchEl.focus();
+  }
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+
+function updateMasteryUI() {
+  const total = DATA.packets.length || 1;
+  const strong = Object.values(mastery).filter(v => v === "strong").length;
+  const graded = Object.keys(mastery).length;
+  document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
+  document.getElementById("summary-line").textContent =
+    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+}
+
+function renderLimitPills() {
+  const host = document.getElementById("limit-pills");
+  host.innerHTML = "";
+  const counts = {};
+  DATA.packets.forEach(p => { const l = (p.why_ladder || {}).fundamental_limit || "boundary_constraint"; counts[l] = (counts[l] || 0) + 1; });
+  const mk = (id, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill"; btn.textContent = label;
+    btn.setAttribute("aria-pressed", String(activeLimit === id));
+    btn.onclick = () => { activeLimit = id; renderLimitPills(); render(); };
+    host.appendChild(btn);
+  };
+  mk("all", `All (${DATA.packets.length})`);
+  LIMITS.forEach(l => { if (counts[l]) mk(l, `${l.replace(/_/g," ")} (${counts[l]})`); });
+}
+
+function render() {
+  updateMasteryUI();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const list = DATA.packets.filter(p => {
+    const wl = p.why_ladder || {};
+    if (activeLimit !== "all" && wl.fundamental_limit !== activeLimit) return false;
+    if (!query) return true;
+    return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
+  });
+  if (!list.length) {
+    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const wl = p.why_ladder || {};
+    const fam = p.familiar_situation || {};
+    const tr = p.transfer || {};
+    const rb = p.rubric || {};
+    const rev = p.revision_data || {};
+    const id = p.id || p.title || String(idx);
+    const card = document.createElement("article");
+    card.className = "panel";
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <div class="row between">
+        <div class="row">
+          <span class="pill pill--tag">${esc(wl.fundamental_limit || "limit")}</span>
+          <span class="pill pill--tag">${esc(rev.review_status || "draft_awaiting_meaning_review")}</span>
+          ${mastery[id] ? `<span class="pill pill--tag">Self-grade: ${esc(mastery[id])}</span>` : ""}
+        </div>
+        <span class="meta">#${idx + 1}</span>
+      </div>
+      <h2>${esc(p.title || p.id)}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-tab="l1" aria-selected="true">Layer 1 · Everyday Words &amp; 5-Rung Ladder</button>
+        <button type="button" role="tab" class="tab" data-tab="l2" aria-selected="false">Layer 2 · Analogy &amp; Transfer Check</button>
+        <button type="button" role="tab" class="tab" data-tab="l3" aria-selected="false">Layer 3 · Formal &amp; Provenance</button>
+      </div>
+      <div data-pane="l1">
+        <p><strong>Puzzle:</strong> ${esc(p.question_and_purpose || "")}</p>
+        <p>${esc(p.layer_1_plain_answer || "")}</p>
+        <ol class="ladder">
+          <li><b>1 · What changed</b>${esc(wl.what_changed || "")}</li>
+          <li><b>2 · Why it helps</b>${esc(wl.why_it_helps || "")}</li>
+          <li><b>3 · Why that matters</b>${esc(wl.why_that_matters || "")}</li>
+          <li><b>4 · Simple picture</b>${esc(wl.simple_picture || "")}</li>
+          <li><b>5 · Disproof test</b>${esc(wl.disproof_test || "")}</li>
+        </ol>
+      </div>
+      <div data-pane="l2" style="display:none">
+        <p><strong>Familiar analogy:</strong> ${esc(fam.example || "")}</p>
+        <p><strong>Where the analogy breaks:</strong> ${esc(fam.what_analogy_does_not_preserve || "")}</p>
+        <p><strong>Transfer scenario:</strong> ${esc(tr.scenario || "")}<br><em>${esc(tr.question || "")}</em></p>
+        <textarea placeholder="Write your plain-language transfer answer before revealing the rubric..."></textarea>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Reveal Strong / Partial / Misconception Rubric</summary>
+          <div class="rubric">
+            <div><strong>Strong:</strong> ${esc(rb.strong || "")}</div>
+            <div><strong>Partial:</strong> ${esc(rb.partial || "")}</div>
+            <div><strong>Misconception:</strong> ${esc(rb.misconception || "")}</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="meta">Self-grade:</span>
+            <button type="button" class="pill" data-grade="strong">Strong</button>
+            <button type="button" class="pill" data-grade="partial">Partial</button>
+            <button type="button" class="pill" data-grade="review">Review again</button>
+          </div>
+        </details>
+      </div>
+      <div data-pane="l3" style="display:none">
+        <p><strong>Precise terms:</strong> ${esc(JSON.stringify(p.precise_terms || []))}</p>
+        <p class="meta"><strong>Claims allowed:</strong> ${esc(rev.claims_allowed === true ? "true" : "false")}</p>
+      </div>`;
+    card.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        card.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+        card.querySelectorAll("[data-pane]").forEach(pane => { pane.style.display = pane.dataset.pane === t ? "" : "none"; });
+      };
+    });
+    card.querySelectorAll("[data-grade]").forEach(btn => {
+      btn.onclick = () => {
+        mastery[id] = btn.dataset.grade;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); } catch {}
+        render();
+      };
+    });
+    app.appendChild(card);
+  });
+}
+
+if (DATA.labs && DATA.labs.length) {
+  document.getElementById("labs-section").style.display = "";
+  const grid = document.getElementById("labs-grid");
+  DATA.labs.forEach(lab => {
+    const div = document.createElement("div");
+    div.className = "panel";
+    const metrics = Object.entries(lab.metrics || {}).slice(0, 6).map(([k, v]) =>
+      `<div class="metric">${esc(k.replace(/_/g," "))}<b>${esc(v)}</b></div>`).join("");
+    div.innerHTML = `<span class="pill pill--tag">${esc(lab.fundamental_limit || "lab")}</span><h3 style="margin:6px 0 4px">${esc(lab.topic || lab.lab_id)}</h3><div class="meta">${esc(lab.lab_id || "")}</div><div class="metric-grid">${metrics}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+renderLimitPills();
+render();
+</script>
+</body>
+</html>
