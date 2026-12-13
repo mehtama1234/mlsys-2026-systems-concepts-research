@@ -1,6 +1,6 @@
 # mlsys-2026-systems-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 8
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 12
 
 ## Source: `research/deep-surveys/agentic-kernel-and-asic-optimization.md`
 
@@ -44,6 +44,44 @@ Xing, Zhai, Ye, Ceze, Chen et al. directly attack the benchmark-production proxy
 - **Industrial Labs:** Meta (`TritorX`) prioritizes OpInfo correctness for pre-silicon ASIC bring-up; the FlashInfer/TVM/SGLang ecosystem (`FlashInfer-Bench`) standardizes trace-grounded deployment harnesses.
 - **Industry Production Reality:** Agentic kernel generation is already valuable for long-tail operator coverage (ATen bring-up on new ASICs) and bounded fusion exploration, but cannot replace human silicon co-design (like FlashAttention-4) until evaluators mirror exact production serving c
 
+## Source: `research/deep-surveys/agentic-kernel-generation-gap.md`
+
+# Deep Survey: Agentic GPU Kernel Generation & The Benchmark-to-Production Gap
+
+- **Domain:** `mlsys-2026-systems-concepts-research`
+- **Primary Local Source:** `raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md` (SHA-256: `c270022d8990d194cf7f5129a06eb87f04d9f3b2bad04af53bc13da97714837e`, `inspection_scope: selected_sections_read`)
+- **External Primary References Cited in Source:**
+  - KernelBench (Ouyang et al., 2025): https://github.com/ScalingIntelligence/KernelBench
+  - FastKernels (2026): https://arxiv.org/html/2605.23215
+  - KernelBench-Verified (June 2026): https://arxiv.org/html/2607.16241v1
+  - KernelBench Hard (Dec 2026): https://llm-stats.com/benchmarks/kernelbench-hard
+
+---
+
+## 1. Problem Framing: Why Sandbox Kernel Speedups Fail in Production
+
+Following KernelBench (250 PyTorch-to-GPU tasks across Levels 1–4), iterative agentic frameworks (AccelOpt, STARK, KernelEvolve, KernelSkill) autonomously compile, profile, and refine CUDA, Triton, and ASIC operators. However, FastKernels (2026) and KernelBench-Verified (June 2026) show that kernels scoring strongly in isolated sandboxes routinely regress when integrated into production serving stacks like vLLM and SGLang.
+
+## 2. Root Causes of Benchmark-to-Production Misalignment
+
+From `raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md`:
+
+1. **Synthetic inputs:** Sandbox benchmarks test fixed, clean tensor shapes that do not match dynamic serving batches.
+2. **Single-GPU isolated assumptions:** Sandbox harnesses ignore multi-GPU contention, stream scheduling, and concurrent serving traffic.
+3. **Simplified call signatures & compilation-stack conflicts:** Production engines require strict ABI/call signatures and graph-capture compatibility.
+4. **Peak GPU memory inflation (`KernelBench-Verified`):** Generated kernels can trade away memory headroom to gain isolated speed, hurting batch capacity in production.
+
+## 3. Verified Frontier Measurements
+
+From `raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md`:
+
+- On **KernelBench Hard** (scored by operator TFLOPs relative to theoretical hardware peak), frontier models still average around **`0.30` (30% of hardware peak)**, confirming a wide gap between isolated synthetic wins and hand-tuned silicon-aware kernels.
+
+## 4. Fundamental Limit & Evidence Boundaries
+
+- **Fundamental Limit:** `incentive_or_proxy_gap` — optimizing an isolated sandbox proxy (single-shape kernel latency without memory, graph-capture, or multi-tenant constraints) rewards shortcuts that break under production serving constraints.
+- **What the inspected source does not establish:** `raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md` is a selected-sections frontier note; it does not provide per-operator breakdowns across all 250 KernelBench tasks or exact vLLM/SGLang regression percentages for every agentic framework.
+
 ## Source: `research/deep-surveys/asymmetric-hardware-attention-kernels.md`
 
 # Deep Survey: Asymmetric Hardware Scaling, Kernel Pipelining & Cross-Vendor GPU Kernels
@@ -85,6 +123,48 @@ Sul, Arora, Spector, and Ré introduce **8 minimal multi-GPU primitives** and a 
   - **GEMM + All-Reduce (AR):** No Overlap = `450.9 TFLOP/s`, Intra-SM = **`172.3 TFLOP/s`** (catastrophic contention regression), Inter-SM = **`623.9 TFLOP/s`** (dedicated communication SMs win decisively).
 
 ##
+
+## Source: `research/deep-surveys/blackwell-asymmetric-scaling-nvfp4.md`
+
+# Deep Survey: NVIDIA Blackwell Asymmetric Scaling, TMEM, NVFP4 & FlashAttention-4
+
+- **Domain:** `mlsys-2026-systems-concepts-research`
+- **Primary Local Source:** `raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md` (SHA-256: `2d9d235c6f94e92907ddcbcb6f424d79f01c25e77224f20af4adfbed652d76a5`, `inspection_scope: selected_sections_read`)
+- **External Primary References Cited in Source:**
+  - FlashAttention-4 (Tri Dao blog, March 5, 2026): https://tridao.me/blog/2026/flash4/
+  - NVIDIA NVFP4 Blog (June 24, 2025): https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/
+  - Microbenchmarking NVIDIA's Blackwell Architecture (March 2026): https://arxiv.org/html/2512.02189v3
+
+---
+
+## 1. Problem Framing: Asymmetric Silicon Scaling on Blackwell (B200)
+
+On NVIDIA Blackwell (B200), Tensor Core matrix-multiply throughput scales substantially faster than non-matmul functional units—specifically shared-memory bandwidth and Multi-Function Units (MUFU) that compute exponentials (`exp2`). As a result, attention kernels that were balanced on earlier GPUs stall on softmax `exp2` throughput rather than matrix multiplication.
+
+## 2. Core Algorithmic & Kernel Co-Design Changes
+
+From `raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md`:
+
+1. **FlashAttention-4 Softmax Offload (Zadouri, Hoehnerbach, Shah, Thakkar, Dao, MLSys 2026):**
+   - Offloads part of the softmax `exp2` bottleneck from saturated MUFU units to underutilized FMA units via software emulation: Cody-Waite range reduction ($2^x = 2^n \cdot 2^f$) plus a Sollya-optimized degree-3 Horner polynomial approximation ($p_0 = 1.0, p_1 \approx 0.6951, p_2 \approx 0.2276, p_3 \approx 0.0771$) with IEEE 754 exponent shift-and-add.
+   - Uses Blackwell 5th-generation Tensor Cores and Tensor Memory (TMEM) with deeper asynchronous software pipelining.
+2. **Microscaled FP4 (NVFP4 / MXFP4):**
+   - Blackwell 5th-generation Tensor Cores provide native hardware microscaling for NVFP4/MXFP4.
+
+## 3. Verified Measurements & Production Footprint
+
+From `raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md`:
+
+- **FlashAttention-4 on B200:** Reaches up to **1,605 TFLOPs/s** (**71% hardware utilization**), running **1.3x faster than cuDNN 9.13** and **2.7x faster than Triton-based** implementations.
+- **70B Dense Model in MXFP4 on a Single 192 GB HBM3e B200:**
+  - Quantized weights occupy ~**35 GB**.
+  - Combined with ~**50 GB** KV cache (128K context, 32 concurrent streams), total footprint leaves **>100 GB headroom** on a single 192 GB B200.
+  - Sustains ~**2x H100 SXM5 FP8 throughput** at iso-quality on calibration-friendly workloads, though domain-specific fine-tunes can suffer perplexity degradation requiring FP8 fallback.
+
+## 4. Fundamental Limit & Evidence Boundaries
+
+- **Fundamental Limit:** `boundary_constraint` — asymmetric silicon scaling creates an execution-unit ceiling on MUFU `exp2` and shared-memory bandwidth; offloading `exp2` to FMA and using TMEM pipelining relaxes that unit bottleneck.
+- **What the inspected source does not establish:** `raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md` is a selected-sections frontier note; it does not list exact perplexity deltas across every domain-specific fine-tune where MXFP4 requires FP8 fallback.
 
 ## Source: `research/deep-surveys/fleet-profiling-goodput-and-resilient-serving.md`
 
@@ -131,6 +211,41 @@ Xu, Xie, Gandhi, Kozyrakis break TP fragility:
 - **Academia:** Proves GPU Tensor Core accumulation order can be reverse-engineered and reproduced bit-exact on CPUs (`Hawkeye`), and designs fault-tolerant TP serving (`RaidServe`) and eBPF serving profilers (`ProfInfer`).
 - **Industrial Labs:** Google (`XProf`, `ML Fleet Efficiency`) shifts warehouse-scale operations from raw utilization to full-stack **ML Productivity Goodput**; Thinking Machines and vLLM pursue batch-invariant kernels on H100+.
 - **Industry Production Reality:** Full-stack goodput accounting and eBPF tracing pay for themselves immediately at fleet sca
+
+## Source: `research/deep-surveys/gpu-non-determinism-batch-invariance.md`
+
+# Deep Survey: GPU Non-Determinism, Floating-Point Non-Associativity & Batch Invariance
+
+- **Domain:** `mlsys-2026-systems-concepts-research`
+- **Primary Local Source:** `raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md` (SHA-256: `8d5bf46ce0ab11a634f44cf41556475c8325e3747ff463df3aed45a08fdcadcb`, `inspection_scope: selected_sections_read`)
+- **External Primary References Cited in Source:**
+  - Catching Misreporting About ML Hardware (Dec 2025): https://nacicankaya.substack.com/p/catching-misreporting-about-ml-hardware
+  - Deterministic Decoding in Transformer Models (Feb 2026): https://medium.com/@gwrx2005/deterministic-decoding-in-transformer-models-challenges-and-solutions-3ede45b3d039
+
+---
+
+## 1. Problem Framing: Why Temperature-0 Greedy Decoding Still Drifts
+
+Even at temperature 0 (greedy decoding), LLM serving outputs vary across identical requests. As documented in `raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md`, this drift is not a random number generator bug—it arises from **IEEE-754 floating-point non-associativity** ($(a + b) + c \neq a + (b + c)$) interacting with **dynamic continuous batching**, which changes reduction/accumulation order and MoE token-capacity routing depending on which other requests happen to be in the same batch.
+
+## 2. Same-Method Bitwise Determinism vs. Batch Invariance
+
+From `raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md`:
+
+- **Same-method bitwise determinism:** Modern GPU kernels often produce bitwise-identical outputs when the exact batch size and production kernel execution path are held fixed.
+- **Batch-neighborhood drift:** Under dynamic continuous batching, a request's batch neighborhood changes from run to run, altering parallel reduction trees and top-$k$ logprobs enough to flip greedy token choices.
+
+## 3. Throughput vs. Batch-Invariance Tradeoff
+
+From `raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md`:
+
+- Enforcing **batch-invariant kernels** (as pursued by Thinking Machines and vLLM batch-invariant modes on H100+) requires **fixed reduction topologies** and **deterministic MoE token sorting**.
+- This trades away peak dynamic packing throughput in exchange for **reproducible auditing**, **RLVR training-inference alignment**, and **governance verification**.
+
+## 4. Fundamental Limit & Evidence Boundaries
+
+- **Fundamental Limit:** `boundary_constraint` — IEEE-754 finite-precision arithmetic is inherently non-associative, so any system that varies parallel summation order across batch sizes cannot guarantee bitwise invariance without constraining the reduction topology.
+- **What the inspected source does not establish:** `raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md` is a selected-sections frontier note; it does not report exact tokens/sec throughput penalties across every model size or batch-invariant kernel implementation.
 
 ## Source: `research/deep-surveys/megakernel-dsl-and-compiler-autotuning.md`
 
@@ -214,140 +329,3 @@ Gond, Kwatra, Ramjee design **TokenWeave** to make compute-communication overlap
 ## 3. 3-Lens Synthesis & Operational Boundaries
 - **Academia:** Quantifies the 2–3× MoE serving tax and proves that channel-sensitive mixed-precision KV (`Kitty`), selective KV skipping (`SkipKV`), and thresholded block sparsity (`BLASST`) break the linear KV wall without retraining.
 - **Industrial Labs:** SGLang's Wide-EP DeepSeek-V3 deployment (96×H100) reaches **
-
-## Source: `research/deep-surveys/pragmatic-inference-disaggregation.md`
-
-# Deep Survey: Pragmatic Prefill-Decode Disaggregation, Superchip Rotary Scheduling & Cold Starts
-
-> **Theme 5 (Wave 2 · Plane 4)** · **Fundamental Limit:** `boundary_constraint`
-> **Primary Pinned Sources:**
-> - `raw-material/extracted/beyond-the-buzz-a-pragmatic-take-on-inference-disaggregation.txt` (`sha256: a2ac788f2597`)
-> - `raw-material/extracted/triinfer-hybrid-epd-disaggregation-for-efficient-multimodal-larg.txt` (`sha256: 0028c8d4be80`)
-> - `raw-material/extracted/superinfer-slo-aware-rotary-scheduling-and-memory-management-for.txt` (`sha256: 07fd64f9316f`)
-> - `raw-material/extracted/breaking-the-ice-analyzing-cold-start-latency-in-vllm.txt` (`sha256: a945bcd6ef77`)
-> - `raw-material/frontier-sources/pd-disaggregation-vs-multiplexing-reality.md`
-
----
-
-## 1. The First-Principles Bottleneck: Conflicting SLO Boundaries, KV Transfer & Cold-Start Walls
-
-Production LLM serving must simultaneously satisfy two opposing Service Level Objectives (SLOs):
-- **Time-to-First-Token (TTFT):** Governed by compute-bound prompt **prefill** (and vision encoding for multimodal models).
-- **Time-Between-Tokens (TBT):** Governed by memory-bandwidth-bound autoregressive **decode**.
-
-When prefill and decode share the same GPU (colocation), long prefills preempt ongoing decodes and cause TBT spikes. Splitting them onto separate GPU pools (**Prefill-Decode Disaggregation**) removes compute interference — but introduces three hard **boundary constraints**:
-1. **Stranded Capacity Under Traffic Drift:** A static ratio of prefill-to-decode GPUs strands hardware whenever the workload's input-to-output token ratio shifts (e.g., long-context RAG vs long-chain reasoning).
-2. **KV-Cache Transfer Ceiling:** Moving gigabytes of computed KV states across nodes over RDMA/NVLink consumes network bandwidth and adds transfer tail latency.
-3. **Cold-Start Autoscaling Wall:** Spinning up fresh serving replicas to absorb bursts is throttled by weight loading, `torch.compile`, and CUDA graph capture.
-
-## 2. Primary MLSys 2026 Mechanisms
-
-### 2.1 Beyond the Buzz: A Pragmatic Take on Inference Disaggregation (`beyond-the-buzz-...txt`)
-Mitra, Borkar, Darvish Rouhani et al. present a systematic at-scale study of disaggregated inference:
-- Maps the **throughput-interactivity Pareto frontier** across model sizes, context lengths, and hardware interconnects.
-- Proves that disaggregation is **not** a free lunch: its advantage depends sharply on the balance between interference cost under colocation, KV-transfer bandwidth, and coordination/search-space complexity across multi-node pools.
-
-### 2.2 TriInfer: Hybrid EPD Disaggregation for Multimodal LLMs (`triinfer-...txt`)
-Dong, Liu, Li et al. extend disaggregation to Multimodal LLMs (MLLMs) with **Hybrid Encode-Prefill-Decode (EPD) Disaggregation**:
-- Vision encoders have distinct compute/memory profiles from text prefill and decode; coupling them causes severe resource underutilization and SLO violations.
-- Dynamically schedules encode, prefill, and decode across hybrid pools (echoing vLLM's Dec 2025 EPD architecture).
-
-### 2.3 SuperInfer: SLO-Aware Rotary Scheduling on Superchips (`superinfer-...txt`)
-Yu, Hu, Lin, Zhang target coherent CPU-GPU **Superchips** (e.g., Grace-Hopper / Grace-Blackwell):
-- When high request rates exhaust GPU HBM KV capacity, standard servers suffer severe **head-of-line (HOL) blocking**, and PCIe offloading is too slow to preserve tight TTFT and TBT SLOs.
-- Exploits high-bandwidth coherent chip-to-chip interconnects with **SLO-aware rotary scheduling**, rotating active KV contexts cleanly without stalling in-flight tokens.
-
-### 2.4 Breaking the Ice: Analyzing Cold Start Latency in vLLM (`breaking-the-ice-...txt`)
-Kabakibo, Trivedi, Wang present the first systematic breakdown of **vLLM cold-start latency** (including the V1 API and `torch.compile`):
-- Demonstrates that modern engine optimizations aimed at steady-state throughput (`torch.compile`, CUDA graph capture, weight deserialization) heavily inflate cold-start times, creating a direct tension with elastic autoscaling.
-
-## 3. 3-Lens Synthesis & Operational Boundaries
-- **Academia:** Quantifies the exact Pareto crossover between colocated chunked prefill, P/D disaggregation, EPD hybrid scheduling, and superchip rotary KV management.
-- **Industrial Labs:** Production engines (vLLM V1 with NIXL/UCX, SGLang v0.5.21+ on Mooncake/Mori) are converging on **elastic role switching** (draining workers between P and D roles) and **SM-split 
-
-## Source: `research/deep-surveys/speculative-decoding-reality-and-diffusion.md`
-
-# Deep Survey: Speculative Decoding Reality Check, Sparse Self-Speculation & Diffusion Drafters
-
-> **Theme 6 (Wave 2 · Plane 4)** · **Fundamental Limit:** `feedback_or_delay`
-> **Primary Pinned Sources:**
-> - `raw-material/extracted/speculative-decoding-performance-or-illusion.txt` (`sha256: 636b05f7ab74`)
-> - `raw-material/extracted/specdiff-2-scaling-diffusion-drafter-alignment-for-faster-specul.txt` (`sha256: 041dad5ed219`)
-> - `raw-material/extracted/tidar-think-in-diffusion-talk-in-autoregression.txt` (`sha256: 3c5ced22f3eb`)
-> - `raw-material/extracted/accelerating-large-scale-reasoning-model-inference-with-sparse-s.txt` (`sha256: c84565acfc7e`)
-> - `raw-material/frontier-sources/deepseek-v3-sglang-vllm-wide-ep-and-mtp.md`
-
----
-
-## 1. The First-Principles Bottleneck: Sequential Feedback Delay & The Compute-Bound Crossover
-
-Autoregressive LLM decoding has a strict sequential feedback dependency: token $t+1$ cannot be generated until token $t$ is finalized. **Speculative Decoding (SD)** breaks this serial loop losslessly by drafting $k$ candidate tokens cheaply and verifying all $k$ in one parallel forward pass of the target model.
-
-However, MLSys 2026 exposes **three hard limits** that govern whether speculation actually accelerates serving or becomes an illusion:
-1. **Batch-Size Compute Crossover:** At batch size 1, verifying $k+1$ tokens costs almost the same wall-clock time as 1 token because the GPU is memory-bandwidth bound on loading weights. At high production batch sizes (continuous batching, $B \ge 32$–$128$), the target model is **compute-bound**, so verifying $k+1$ tokens linearly increases latency and wasted FLOPs on rejected tokens can make SD *slower* than plain decoding.
-2. **Autoregressive Drafting Bottleneck:** Standard draft models still generate their $k$ draft tokens sequentially, limiting draft parallelism.
-3. **Draft-Target Alignment & Reasoning KV Pressure:** Misaligned drafters cause frequent early rejections, while long chain-of-thought reasoning models suffer severe KV-cache memory-bandwidth pressure even during verification.
-
-## 2. Primary MLSys 2026 Mechanisms
-
-### 2.1 Speculative Decoding: Performance or Illusion? (`speculative-decoding-performance-or-illusion.txt`)
-Liu, Yu, Park, Stoica, Cheung present the first systematic evaluation of SD inside production **vLLM** across **n-gram, EAGLE/EAGLE-3, Draft-Model, and Multi-Token Prediction (MTP)** over diverse workloads, model scales, and real batch sizes:
-- Derives a **theoretical upper bound on SD speedup** as a function of acceptance length, draft overhead, and batch-dependent verification cost.
-- Proves that prior research prototypes evaluated at unrealistically small batch sizes overstate production gains: once serving batch size enters the compute-bound regime, SD speedup collapses or turns negative.
-
-### 2.2 SpecDiff-2 & TiDAR: Parallel Diffusion Drafting + Autoregressive Verification
-- **`SpecDiff-2`** (`specdiff-2-...txt`, Sandler, Christopher, Hartvigsen, Fioretto): Attacks both bottlenecks simultaneously by using a **parallel diffusion drafter** (eliminating sequential drafting) and scaling draft-to-verify alignment training to cut token rejections.
-- **`TiDAR`** (`tidar-...txt`, Liu, Dong, Ye, Zhang, Molchanov): *"Think in Diffusion, Talk in Autoregression"* — unifies parallel diffusion drafting and causal autoregressive verification within a single architecture to raise GPU utilization while preserving exact autoregressive generation quality.
-
-### 2.3 Sparse Self-Speculative Decoding for Reasoning Models (`accelerating-large-scale-reasoning-...txt`)
-Zhao, Tang, Zhu, Han, Stoica et al. target long chain-of-thought (CoT) reasoning models where linear KV-cache growth makes every decode step memory-bandwidth bound:
-- Eliminates external draft models by **self-speculating with sparse KV attention** (reading only a small fraction of the KV cache to draft quickly) and verifying losslessly against full KV attention in parallel.
-
-## 3. 3-Lens Synthesis & Operational Boundaries
-- **Academia:** Establishes exact batch-size speedup bounds in production vLLM (`Performance or Illusion?`) and invents parallel diffusion drafters (`SpecDiff-2`, `TiDAR`) and sparse self-speculation for CoT reasoning.
-- **Industrial Labs:** SGLang's production MTP on DeepSeek-V3 achieves up to **+60% output throughput (~1.8× tokens/s)** at moderate concurrency, validating natively trained multi-token heads when memory bandwidth still has compute headroom.
-- 
-
-## Source: `research/deep-surveys/sram-dataflow-and-block-numerics.md`
-
-# Deep Survey: SRAM Dataflow Inference Pipelines & Casting-Free Block-Scaled Numerics
-
-> **Theme 4 (Wave 1 · Plane 1)** · **Fundamental Limit:** `waiting_or_movement`
-> **Primary Pinned Sources:**
-> - `raw-material/extracted/ship-sram-based-huge-inference-pipelines-for-fast-llm-serving.txt` (`sha256: d597f7662176`)
-> - `raw-material/extracted/dataflow-is-all-you-need.txt` (`sha256: 56a68775a946`)
-> - `raw-material/extracted/search-your-block-floating-point-scales.txt` (`sha256: 768acd1e8a94`)
-> - `raw-material/extracted/fp8-flow-moe-a-casting-free-fp8-recipe-without-double-quantizati.txt` (`sha256: 6b925458ca72`)
-> - `raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md`
-
----
-
-## 1. The First-Principles Bottleneck: The Decode Memory Wall & Casting Overhead
-
-During autoregressive LLM decoding, each generated token touches every active model weight and the entire KV cache, performing very few arithmetic operations per byte loaded (low arithmetic intensity). This creates two compounding movement taxes:
-1. **Off-Chip HBM Bandwidth Starvation:** `Dataflow Is All You Need` reports that popular GPU architectures extract as little as **21%** of available memory bandwidth when loading weights and KV caches during decode, due to CPU scheduling overheads, kernel synchronization barriers, and insufficient compute-communication overlap.
-2. **Low-Precision Casting & Quantization Distortion:** Shrinking weights/activations to FP8 or microscaled FP4 (NVFP4/MXFP4 on Blackwell) cuts bytes moved by 2–4×. Yet existing FP8 MoE pipelines repeatedly cast back and forth to BF16 (quantize-dequantize, Q/DQ), burning bandwidth and eroding theoretical speedups. Conversely, naively keeping tensors in FP8 triggers **double quantization error**, and standard max-magnitude Block Floating Point (BFP) scaling wastes quantization resolution on outlier-skewed blocks.
-
-## 2. Primary MLSys 2026 Mechanisms
-
-### 2.1 SHIP: SRAM-Based Huge Inference Pipelines (`ship-sram-based-...txt`)
-Bitar, Ling et al. (Groq) document the first large-scale SRAM-based LLM inference cloud serving **hundreds of billions of tokens daily**:
-- Eliminates off-chip HBM entirely by pinning model weights in ultra-high-bandwidth on-chip SRAM spread across a deterministic, compiler-scheduled multi-chip pipeline.
-- Converts memory-bandwidth-bound decode into deterministic streaming execution with ultra-low time-between-tokens (TBT), trading chip count and SRAM capacity cost for predictable sub-millisecond per-token latency.
-
-### 2.2 Dataflow Is All You Need (`dataflow-is-all-you-need.txt`)
-Gandhi, Koeplinger, Prabhakar et al. (SambaNova) argue that spatial **dataflow architectures** bypass the GPU decode utilization wall (`~21%` effective bandwidth) by streaming weights and activations directly between on-chip compute units and tiered memory without CPU-mediated kernel launches or global barriers.
-
-### 2.3 ScaleSearch: Searching Block Floating Point Scales (`search-your-block-floating-point-scales.txt`)
-Gupta, Dao, Fu, De Sa et al. examine hardware-supported microscaling **Block Floating Point (BFP)** formats (such as MXFP4/NVFP4):
-- Standard BFP sets each block's shared exponent strictly from the maximum element magnitude (`max(|x|)`). When a single outlier dominates a block, all remaining values suffer severe underflow/rounding distortion.
-- **ScaleSearch** searches over candidate block scales directly to minimize block-level quantization error (trading controlled clipping of extreme values against much finer precision for the bulk of the block).
-
-### 2.4 FP8-Flow-MoE: Casting-Free FP8 Without Double Quantization Error (`fp8-flow-moe-...txt`)
-Wang, Su, Hu, Wang, Sun address low-precision MoE training/execution:
-- Eliminates redundant BF16 Q/DQ conversions that throttle conventional FP8 MoE pipelines, while redesigning the numerical flow so keeping tensors in FP8 across MoE stages does **not** accumulate double quantization error.
-
-## 3. 3-Lens Synthesis & Operational Boundaries
-- **Academia:** Proves that max-magnitude block scaling is strictly suboptimal (`ScaleSearch`) and formalizes how to eliminate Q/DQ casting without double-quantization drift (`FP8-Flow-MoE`).
-- **Industrial Labs:** Groq (`SHIP`) and SambaNova (`Dataflow`) demonstrate production SRAM/dataflow pipelines at massive token scale; NVIDIA Blackwell brings native hardware microscaled FP4 (fitting a 70B model in ~35 GB weights + ~50 GB 128K KV cache on a single 192 GB B200 at ~2× H100 FP8 throughput).
-- 

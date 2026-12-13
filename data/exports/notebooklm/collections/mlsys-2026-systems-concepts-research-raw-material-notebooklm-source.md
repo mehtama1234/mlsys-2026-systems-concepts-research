@@ -1,6 +1,6 @@
 # mlsys-2026-systems-concepts-research — Collection: raw-material
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 40
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 40
 
 ## Source: `raw-material/auto-ingested/https-proceedings-mlsys-org-paper-files-paper-2026.txt`
 

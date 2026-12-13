@@ -1,6 +1,6 @@
 # mlsys-2026-systems-concepts-research — Collection: analysis
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 1
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 1
 
 ## Source: `analysis/survey/themes-and-3-lens-survey.md`
 
