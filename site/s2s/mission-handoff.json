@@ -1,0 +1,18 @@
+{
+  "handoff": {
+    "schema_version": "mission-spec-handoff.v1",
+    "mission_id": "mission-mlsys-2026-systems-concepts-research-s2s",
+    "source_repo": "mlsys-2026-systems-concepts-research",
+    "source_path": "signal-desk.json",
+    "source_sha256": "ddde4ee4487ed6ad7e7d714206b627e38ab5a83d78a2127ad21bbf0d907a6d8f",
+    "target_product": "citedesk",
+    "fundamental_limit": "waiting_or_movement",
+    "objective": "Four interlocking products built on one shared evidence-pinned kernel for mlsys-2026-systems-concepts-research.",
+    "max_budget_usd": 25.0,
+    "max_latency_ms": 5000,
+    "payload_sha256": "137b52e3b895addcd47cd8552a8fd62676c473aea8abdea4c54b5aeca5f85490"
+  },
+  "handoff_b64": "eyJmdW5kYW1lbnRhbF9saW1pdCI6IndhaXRpbmdfb3JfbW92ZW1lbnQiLCJtYXhfYnVkZ2V0X3VzZCI6MjUuMCwibWF4X2xhdGVuY3lfbXMiOjUwMDAsIm1pc3Npb25faWQiOiJtaXNzaW9uLW1sc3lzLTIwMjYtc3lzdGVtcy1jb25jZXB0cy1yZXNlYXJjaC1zMnMiLCJvYmplY3RpdmUiOiJGb3VyIGludGVybG9ja2luZyBwcm9kdWN0cyBidWlsdCBvbiBvbmUgc2hhcmVkIGV2aWRlbmNlLXBpbm5lZCBrZXJuZWwgZm9yIG1sc3lzLTIwMjYtc3lzdGVtcy1jb25jZXB0cy1yZXNlYXJjaC4iLCJwYXlsb2FkX3NoYTI1NiI6IjEzN2I1MmUzYjg5NWFkZGNkNDdjZDg1NTJhOGZkNjI2NzZjNDczYWVhOGFiZGVhNGM1NGI1YWVjYTVmODU0OTAiLCJzY2hlbWFfdmVyc2lvbiI6Im1pc3Npb24tc3BlYy1oYW5kb2ZmLnYxIiwic291cmNlX3BhdGgiOiJzaWduYWwtZGVzay5qc29uIiwic291cmNlX3JlcG8iOiJtbHN5cy0yMDI2LXN5c3RlbXMtY29uY2VwdHMtcmVzZWFyY2giLCJzb3VyY2Vfc2hhMjU2IjoiZGRkZTRlZTQ0ODdlZDZhZDdlN2Q3MTQyMDZiNjI3ZTM4YWI1YTgzZDc4YTIxMjdhZDIxYmJmMGQ5MDdhNmQ4ZiIsInRhcmdldF9wcm9kdWN0IjoiY2l0ZWRlc2sifQ==",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}
