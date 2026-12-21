@@ -1,6 +1,6 @@
 # mlsys-2026-systems-concepts-research — Collection: findings
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 1
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-21`) | Files: 1
 
 ## Source: `findings/INDEX.md`
 

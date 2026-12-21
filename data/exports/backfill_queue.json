@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-15T04:13:31+00:00",
+  "generated_at": "2026-12-21T08:03:28+00:00",
   "domain_id": "mlsys-2026-systems-concepts-research",
   "source_type": "conference",
   "drive_subfolder": "mlsys-2026-systems-concepts-research",
   "files_scanned": 58,
   "new_files": 0,
-  "changed_files": 0,
-  "unchanged_files": 58,
+  "changed_files": 1,
+  "unchanged_files": 57,
   "existing_mml_packets": 12,
   "cluster_count": 6,
   "wave_size": 4,
@@ -32,8 +32,8 @@
     {
       "cluster": "raw-material",
       "file_count": 40,
-      "new_or_changed": 0,
-      "total_kb": 2370.4,
+      "new_or_changed": 1,
+      "total_kb": 2341.6,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
