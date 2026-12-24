@@ -1,7 +1,7 @@
 {
   "handoff": {
     "schema_version": "mission-spec-handoff.v1",
-    "mission_id": "mission-mlsys-2026-systems-concepts-research-s2s",
+    "mission_id": "mission-mlsys-2026-systems-concepts-research-guide",
     "source_repo": "mlsys-2026-systems-concepts-research",
     "source_path": "signal-desk.json",
     "source_sha256": "ddde4ee4487ed6ad7e7d714206b627e38ab5a83d78a2127ad21bbf0d907a6d8f",
