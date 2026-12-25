@@ -2,7 +2,7 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Source Grounding:** 12 deep surveys in `research/deep-surveys/` and `labs/run_all_labs.py` (`12/12 PASS`, `data/exports/lab-verification-results.json`).
+- **Source Grounding:** Deep surveys in `research/deep-surveys/` and checked simulations in `labs/run_all_labs.py` (`data/exports/lab-verification-results.json`).
 
 ## Why Do Faster AI Chips and Smarter Serving Tricks Deliver Lower Production Goodput Than Benchmarks Promise?
 
@@ -29,4 +29,4 @@ On paper, each new GPU generation doubles or triples peak matrix-multiply FLOPs 
 
 ## Evidence Boundaries
 
-All 12 Zero-GPU verification labs (`labs/run_all_labs.py`) deterministically reproduce the analytical models and tradeoffs; hardware peak numbers (`1,605 TFLOPs/s`, `8×H100`, `B200`) remain bounded by the pinned MLSys 2026 and frontier sources.
+All checked Python simulations (`labs/run_all_labs.py`) deterministically reproduce the analytical models and tradeoffs; hardware peak numbers (`1,605 TFLOPs/s`, `8×H100`, `B200`) remain bounded by the pinned MLSys 2026 and frontier sources.

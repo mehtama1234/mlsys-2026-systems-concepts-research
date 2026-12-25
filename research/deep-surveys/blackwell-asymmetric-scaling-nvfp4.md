@@ -2,7 +2,7 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Domain:** `mlsys-2026-systems-concepts-research`
+- **Course:** MLSys 2026 · Frontier AI Systems
 - **Primary Local Source:** `raw-material/frontier-sources/blackwell-asymmetric-scaling-nvfp4.md` (`SHA-256: 2d9d235c6f94e92907ddcbcb6f424d79f01c25e77224f20af4adfbed652d76a5`, `inspection_scope: selected_sections_read`)
 - **External Primary References Cited in Source:**
   - FA-4 (Tri Dao blog, March 5, 2026): https://tridao.me/blog/2026/flash4/

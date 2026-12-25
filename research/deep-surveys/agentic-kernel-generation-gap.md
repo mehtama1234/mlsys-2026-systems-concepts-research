@@ -2,7 +2,7 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Domain:** `mlsys-2026-systems-concepts-research`
+- **Course:** MLSys 2026 · Frontier AI Systems
 - **Primary Local Source:** `raw-material/frontier-sources/agentic-kernel-generation-benchmark-production-gap.md` (`SHA-256: c270022d8990d194cf7f5129a06eb87f04d9f3b2bad04af53bc13da97714837e`, `inspection_scope: selected_sections_read`)
 - **External Primary References Cited in Source:**
   - KernelBench (Ouyang et al., 2025): https://github.com/ScalingIntelligence/KernelBench

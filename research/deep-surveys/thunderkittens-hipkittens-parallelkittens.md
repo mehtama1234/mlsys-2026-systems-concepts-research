@@ -2,7 +2,7 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Domain:** `mlsys-2026-systems-concepts-research`
+- **Course:** MLSys 2026 · Frontier AI Systems
 - **Primary Local Source:** `raw-material/frontier-sources/thunderkittens-hipkittens-parallelkittens-ecosystem.md` (`SHA-256: fdba001e424b59856d328b0af1587ca22d77183306249dac75118893f9484c99`, `inspection_scope: selected_sections_read`)
 - **External Primary References Cited in Source:**
   - ThunderKittens: https://github.com/HazyResearch/ThunderKittens
