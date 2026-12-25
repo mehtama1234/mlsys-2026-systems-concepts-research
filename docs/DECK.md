@@ -2,7 +2,7 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Source Grounding:** `research/deep-surveys/*.md` (12 surveys) and `labs/run_all_labs.py` (checked analytical simulations).
+- **Source Grounding:** Primary MLSys 2026 systems analyses (`research/deep-surveys/*.md`) and deterministic analytical simulations (`labs/run_all_labs.py`).
 
 ---
 

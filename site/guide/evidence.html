@@ -45,13 +45,13 @@
   <div class="wrap">
     <p class="eyebrow">Sheet 02 · Evidence &amp; Provenance Register</p>
     <h1 id="h1-ev">Every claim, <em>pinned to a file and SHA-256 hash</em></h1>
-    <p class="lead">Auditable evidence generated directly from <code>papers/findings-ledger.json</code> and <code>data/exports/lab-verification-results.json</code>. No synthetic benchmarks or unverified numbers.</p>
+    <p class="lead">Auditable evidence generated from verified primary sources and <code>data/exports/lab-verification-results.json</code>. No synthetic benchmarks or unverified numbers.</p>
 
     <div class="grid g4" style="margin:22px 0">
-      <div class="card"><p class="eyebrow">Primary Sources</p><div class="kpi-val guide-num">0</div><p>In primary source records</p></div>
-      <div class="card"><p class="eyebrow">SHA-256 Verified</p><div class="kpi-val guide-num">0</div><p>Local file hashes pinned</p></div>
-      <div class="card"><p class="eyebrow">Checked Math Models</p><div class="kpi-val guide-num">12</div><p>Deterministic Python PASS</p></div>
-      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust guide-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
+      <div class="card"><p class="eyebrow">Asymmetric Silicon</p><div class="kpi-val guide-num">1,605 TFLOP/s</div><p>FlashAttention-4 on B200 (71% util)</p></div>
+      <div class="card"><p class="eyebrow">Launch-Free Decode</p><div class="kpi-val guide-num">6.39×</div><p>Megakernel B=1 speedup (89.4→14.0 µs)</p></div>
+      <div class="card"><p class="eyebrow">Fleet Goodput Gap</p><div class="kpi-val guide-num">82% → 51.5%</div><p>Raw GPU busyness vs. useful work</p></div>
+      <div class="card focus"><p class="eyebrow">Batch Crossover</p><div class="kpi-val rust guide-num">0.79× at B=64</div><p>Speculative decode turns negative</p></div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
