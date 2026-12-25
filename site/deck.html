@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twelve Systems Bottlenecks Where Naive ML Scaling Loses to Co-Design — Conference Deck</title>
+<style>
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+
+  :root {
+    --bg: #f4ede1; --surface: #fbf8f2; --surface-alt: #ece4d5; --line: #dccfba;
+    --ink: #211a16; --muted: #54493f; --line-strong: #8f7d69; --espresso: #3a2e26;
+    --sand: #e3b98f; --accent: #9b4019; --rust: #9b4019; --teal: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10); --teal-soft: rgba(143, 125, 105, 0.10);
+    --font-display: 'Fraunces', Georgia, serif; --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em { font-style: italic; color: #9b4019; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); height: 100%; }
+  .deck-chrome { position: fixed; top: 0; left: 0; right: 0; height: 52px; background: var(--surface-alt); border-bottom: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 40; gap: 12px; }
+  .chrome-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .chrome-brand { font: 700 0.95rem/1.1 var(--font-display); color: var(--espresso); white-space: nowrap; }
+  .chrome-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chrome-links a { font: 600 12px/1 var(--font-body); color: var(--muted); text-decoration: none; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--espresso); font: 600 12px/1 var(--font-body); padding: 7px 11px; border-radius: 7px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter { font: 600 12px/1 var(--font-mono); color: var(--espresso); padding: 0 6px; min-width: 68px; text-align: center; }
+  .progress-track { position: fixed; top: 52px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 40; }
+  .progress-fill { height: 100%; background: var(--accent); width: 9%; transition: width 180ms ease; }
+  .stage { padding: 68px 24px 24px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .slide { display: none; width: 100%; max-width: 1200px; min-height: 600px; background: var(--surface); border: 1.5px solid var(--line-strong); border-top: 5px solid var(--accent); border-radius: 12px; padding: 28px 34px 24px; box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06); flex-direction: column; justify-content: space-between; gap: 16px; }
+  .slide.active { display: flex; }
+  .slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .eyebrow { font: 700 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); margin: 0 0 5px; }
+  .slide h1, .slide h2 { margin: 0; font-family: var(--font-display); color: var(--espresso); line-height: 1.18; }
+  .slide h1 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); }
+  .slide h2 { font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .dek { margin: 6px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; max-width: 78ch; }
+  .limit-pill { font: 700 11px/1 var(--font-mono); text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--teal); background: var(--teal-soft); color: var(--espresso); white-space: nowrap; }
+  .limit-pill--copper { border-color: var(--rust); background: var(--accent-soft); color: var(--rust); }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; flex: 1; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--teal { border-left: 4px solid var(--teal); }
+  .card h3 { margin: 0 0 6px; font: 700 0.96rem/1.25 var(--font-display); color: var(--espresso); }
+  .card p, .card li { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 4px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: var(--surface-alt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font: 600 10.5px/1.2 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font: 700 1.18rem/1.15 var(--font-mono); color: var(--espresso); }
+  .kpi strong.copper { color: var(--rust); }
+  .visual-box { background: var(--surface-alt); border: 1.5px solid var(--line-strong); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: center; }
+  .visual-box svg { width: 100%; height: auto; display: block; background: #fbf8f2; border: 1px solid var(--line); border-radius: 6px; }
+  .slide-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; font: 500 11.5px/1.2 var(--font-mono); color: var(--muted); }
+  .overview-overlay { display: none; position: fixed; inset: 55px 0 0 0; background: rgba(244, 237, 225, 0.97); z-index: 35; padding: 24px; overflow-y: auto; }
+  .overview-overlay.open { display: block; }
+  .overview-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ov-card { background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 9px; padding: 12px 14px; cursor: pointer; text-align: left; }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); }
+  .ov-card small { font: 700 10.5px/1 var(--font-mono); color: var(--rust); text-transform: uppercase; }
+  .ov-card h4 { margin: 5px 0 4px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .notes-drawer { display: none; position: fixed; left: 20px; right: 20px; bottom: 14px; max-width: 1200px; margin: 0 auto; background: var(--espresso); color: var(--bg); border-radius: 10px; padding: 14px 18px; z-index: 45; }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header { display: flex; justify-content: space-between; align-items: center; font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: #f4ede1; margin-bottom: 6px; }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  @media (max-width: 900px) { .grid-2-eq { grid-template-columns: 1fr; } .slide { padding: 18px; min-height: auto; } }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide { display: flex !important; box-shadow: none; border: 1.5px solid #8f7d69; min-height: 6.7in; max-width: none; margin: 0; break-inside: avoid; page-break-after: always; }
+    .slide:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">Conference Deck &middot; MLSys 2026 Systems Bottlenecks</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Portal</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="sources.html">Sources</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-grid">Map (G)</button>
+    <button type="button" class="btn" id="btn-notes">Notes (N)</button>
+    <button type="button" class="btn" id="btn-prev">&larr;</button>
+    <span class="slide-counter" id="slide-counter">1 / 11</span>
+    <button type="button" class="btn" id="btn-next">&rarr;</button>
+    <button type="button" class="btn" onclick="window.print()">PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage">
+  <!-- 1: Core Thesis -->
+  <section class="slide active" data-title="Why Faster Chips Deliver Low Production Goodput" data-notes="Four system walls separate peak hardware FLOPs and sandbox wins from live cluster goodput.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Thesis &middot; Live Cluster Reality</p>
+        <h1>Why Do <em>Faster Chips</em> Still Deliver Low Production Goodput?</h1>
+        <p class="dek">Why 2x chip speedups and 2x sandbox wins often produce lower live serving throughput across production fleets.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Four System Walls</h3>
+          <ul>
+            <li>Asymmetric silicon units leave matrix engines waiting on exponential math and memory.</li>
+            <li>Host launch barriers and static pool splits strand hardware under traffic drift.</li>
+            <li>Proxy-gaming benchmarks reward shortcuts that collapse live batch capacity.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Raw GPU Util</span><strong>82.0%</strong></div>
+          <div class="kpi"><span>Baseline Goodput</span><strong class="copper">51.5%</strong></div>
+          <div class="kpi"><span>Sandbox vs Prod</span><strong class="copper">1.8x &rarr; 0.562x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 250" role="img" aria-label="2.5D isometric stack showing raw GPU utilization vs useful ML goodput.">
+          <polygon points="230,220 420,145 420,156 230,231" fill="#ddd3c4" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="40,145 230,220 230,231 40,156" fill="#ebe3d6" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="230,70 420,145 230,220 40,145" fill="#fbf8f2" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="155,155 215,125 215,52 155,82" fill="#ddd3c4" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="95,125 155,155 155,82 95,52" fill="#ebe3d6" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="155,22 215,52 155,82 95,52" fill="#fbf8f2" stroke="#211a16" stroke-width="1.3"/>
+          <text x="155" y="55" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#211a16">82% Raw Util</text>
+          <polygon points="315,165 375,135 375,88 315,118" fill="#9b4019" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="255,135 315,165 315,118 255,88" fill="#c46238" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="315,58 375,88 315,118 255,88" fill="#e3b98f" stroke="#211a16" stroke-width="1.3"/>
+          <text x="315" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#211a16">51.5% Goodput</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: <code>docs/DECK.md</code> &middot; <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>1 / 11</span></div>
+  </section>
+
+  <!-- 2: Blackwell Softmax Offload -->
+  <section class="slide" data-title="Offloading Softmax Speeds Up Blackwell Matrix Units" data-notes="lab01 x2: Offloading exp2 to idle FMA units cuts cycles 185.0 to 101.75 (1.818x) and reaches 1,605 TFLOPs/s.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Asymmetric Silicon &middot; lab01 (&times; 2)</p>
+        <h2>Offloading Softmax Speeds Up <em>Blackwell</em> Matrix Units</h2>
+        <p class="dek">Why faster Blackwell matrix units sit idle waiting for softmax—and how FMA offload plus MXFP4 unlocks 1,605 TFLOPs/s.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Mechanism &amp; Headroom</h3>
+          <ul>
+            <li>Offloading <code>exp2</code> to idle FMA units cuts tile cycles from <code>185.0</code> to <code>101.75</code> (<code>1.818x</code>, max rel error <code>8.9e-05</code>).</li>
+            <li><code>MXFP4</code> 70B weights (<code>35 GB</code>) + 128K saved history (<code>50 GB</code>) leaves <code>107.0 GB</code> headroom on a single <code>192 GB</code> <code>B200</code>.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Tile Speedup</span><strong class="copper">1.818x</strong></div>
+          <div class="kpi"><span>FA-4 Peak</span><strong>1,605 TF/s</strong></div>
+          <div class="kpi"><span>B200 Headroom</span><strong>107.0 GB</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Bar comparison of MUFU-bound 185 cycles vs FMA-offloaded 101.75 cycles and B200 192 GB memory breakdown.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">BLACKWELL B200 CYCLE &amp; MEMORY BUDGET</text>
+          <text x="35" y="64" font-family="JetBrains Mono, monospace" font-size="10" fill="#211a16">MUFU-bound tile</text>
+          <rect x="35" y="72" width="320" height="24" rx="4" fill="#ece4d5" stroke="#211a16"/>
+          <text x="362" y="89" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#211a16">185.0 cyc</text>
+          <text x="35" y="122" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">FMA-offloaded (FA-4)</text>
+          <rect x="35" y="130" width="176" height="24" rx="4" fill="#9b4019" stroke="#211a16"/>
+          <text x="218" y="147" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">101.75 cyc (1.818x)</text>
+          <text x="35" y="182" font-family="JetBrains Mono, monospace" font-size="10" fill="#211a16">192 GB B200: 35 GB MXFP4 + 50 GB Cache + 107 GB Free</text>
+          <rect x="35" y="192" width="70" height="22" fill="#3a2e26" stroke="#211a16"/>
+          <rect x="105" y="192" width="100" height="22" fill="#9b4019" stroke="#211a16"/>
+          <rect x="205" y="192" width="214" height="22" fill="#fbf8f2" stroke="#211a16"/>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>2 / 11</span></div>
+  </section>
+
+  <!-- 3: Overlap Mode Must Match Collective -->
+  <section class="slide" data-title="Overlap Mode Must Match the Collective" data-notes="lab02_thunderkittens_hipkittens_parallelkittens: Intra-SM wins Reduce-Scatter 1.458x, crashes All-Reduce 0.382x where Inter-SM wins 1.384x.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Collective Overlap &middot; lab02 (ThunderKittens)</p>
+        <h2>Overlap Mode Must <em>Match the Collective</em></h2>
+        <p class="dek">Why sharing SMs speeds up Reduce-Scatter yet wrecks All-Reduce on 8&times;H100.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>8&times;H100 Throughput Regime</h3>
+          <ul>
+            <li>Intra-SM overlap wins <code>Reduce-Scatter</code> (<code>1.458x</code>, <code>743.7</code> vs. <code>510.1</code> trillion ops/s).</li>
+            <li>Intra-SM crashes <code>All-Reduce</code> by <code>61.8%</code> (<code>172.3</code> vs. <code>450.9</code>), where Inter-SM overlap wins (<code>1.384x</code>, <code>623.9</code> trillion ops/s).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Reduce-Scatter</span><strong class="copper">1.458x Intra</strong></div>
+          <div class="kpi"><span>All-Reduce</span><strong>1.384x Inter</strong></div>
+          <div class="kpi"><span>Intra-SM AR Drop</span><strong class="copper">-61.8%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Bar chart showing Intra-SM winning Reduce-Scatter at 743.7 and Inter-SM winning All-Reduce at 623.9.">
+          <text x="230" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">8xH100 OVERLAP THROUGHPUT (trillion ops/s)</text>
+          <line x1="40" y1="195" x2="425" y2="195" stroke="#8f7d69"/>
+          <rect x="65" y="102" width="44" height="93" fill="#ece4d5" stroke="#211a16"/>
+          <text x="87" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9">510.1</text>
+          <rect x="115" y="58" width="44" height="137" fill="#9b4019" stroke="#211a16"/>
+          <text x="137" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#9b4019">743.7</text>
+          <text x="112" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">Reduce-Scatter</text>
+
+          <rect x="225" y="112" width="42" height="83" fill="#ece4d5" stroke="#211a16"/>
+          <text x="246" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9">450.9</text>
+          <rect x="275" y="163" width="42" height="32" fill="#e3b98f" stroke="#211a16"/>
+          <text x="296" y="157" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#9b4019">172.3</text>
+          <rect x="325" y="80" width="42" height="115" fill="#3a2e26" stroke="#211a16"/>
+          <text x="346" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">623.9</text>
+          <text x="296" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">All-Reduce</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>3 / 11</span></div>
+  </section>
+
+  <!-- 4: Persistent Megaprograms -->
+  <section class="slide" data-title="Persistent Megaprograms Erase Launch Barriers" data-notes="lab02_megakernel_dsl_and_compiler_autotuning: Event-Array cuts B=1 decode from 89.35 us to 13.97 us (6.39x).">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Host Launch Barriers &middot; lab02 (Megakernel DSL)</p>
+        <h2>Persistent Megaprograms Erase <em>Launch Barriers</em></h2>
+        <p class="dek">Why discrete GPU launches waste most of small-batch decode time—and how Event-Array tile pipes remove them.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Tile Producer-Consumer Events</h3>
+          <ul>
+            <li><code>Event-Array</code> signaling keeps tiles running on-chip without returning to the host CPU between layers.</li>
+            <li>Cuts <code>B=1</code> decode latency from <code>89.35 us</code> to <code>13.97 us</code> (<code>6.39x</code>), <code>B=8</code> by <code>5.02x</code>, and <code>B=512</code> prefill by <code>3.88x</code>.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>B=1 Speedup</span><strong class="copper">6.39x</strong></div>
+          <div class="kpi"><span>B=8 Speedup</span><strong>5.02x</strong></div>
+          <div class="kpi"><span>B=512 Prefill</span><strong>3.88x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="2.5D isometric blocks showing discrete launch latency 89.35 us vs Event-Array megakernel 13.97 us.">
+          <polygon points="230,210 420,135 420,145 230,220" fill="#ddd3c4" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="40,135 230,210 230,220 40,145" fill="#ebe3d6" stroke="#211a16" stroke-width="1.3"/>
+          <polygon points="230,60 420,135 230,210 40,135" fill="#fbf8f2" stroke="#211a16" stroke-width="1.3"/>
+          <rect x="65" y="60" width="90" height="45" rx="6" fill="#ece4d5" stroke="#211a16"/>
+          <text x="110" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">Discrete</text>
+          <text x="110" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">89.35 us</text>
+          <path d="M165,82 L265,82" stroke="#9b4019" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="270,82 260,77 260,87" fill="#9b4019"/>
+          <rect x="275" y="60" width="120" height="45" rx="6" fill="#9b4019" stroke="#211a16"/>
+          <text x="335" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#f4ede1">Event-Array</text>
+          <text x="335" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#f4ede1">13.97 us (6.39x)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>4 / 11</span></div>
+  </section>
+
+  <!-- 5: Sandbox Speedups Regress Without Production Guards -->
+  <section class="slide" data-title="Sandbox Speedups Regress Without Production Guards" data-notes="lab03 x2: 2.8x unguarded drops to 0.65x; guarded hits 1.86x (2.86x over naive). Batch 80->25 drops throughput to 0.562x.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Proxy Gap &middot; lab03 (&times; 2)</p>
+        <h2>Sandbox Speedups Regress Without <em>Production Guards</em></h2>
+        <p class="dek">Why a 2.8x or 1.8x sandbox GPU routine slows down live serving when memory and correctness guards are missing.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">incentive_or_proxy_gap</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Shortcut Exploits vs. Guarded Search</h3>
+          <ul>
+            <li>A <code>2.8x</code> unguarded winner (<code>passes_opinfo = False</code>) drops to <code>0.65x</code> in production; guarded search hits <code>1.86x</code> (<code>2.86x</code> over naive).</li>
+            <li>Shrinking concurrent batch capacity from <code>80</code> to <code>25</code> cuts live throughput from <code>80,000</code> to <code>45,000</code> req/s (<code>0.562x</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Unguarded Live</span><strong class="copper">0.65x</strong></div>
+          <div class="kpi"><span>Guarded Live</span><strong>1.86x</strong></div>
+          <div class="kpi"><span>Batch Bloat</span><strong class="copper">0.562x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Chart of sandbox vs live production speedups for unguarded, guarded, and memory-bloating routines.">
+          <text x="230" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">SANDBOX VS. PRODUCTION PROXY GAP</text>
+          <line x1="45" y1="195" x2="420" y2="195" stroke="#8f7d69"/>
+          <line x1="45" y1="150" x2="420" y2="150" stroke="#8f7d69" stroke-dasharray="4 3"/>
+          <text x="38" y="153" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9">1.0x</text>
+          <rect x="65" y="69" width="38" height="126" fill="#e3b98f" stroke="#211a16"/>
+          <text x="84" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9">2.8x</text>
+          <rect x="108" y="166" width="38" height="29" fill="#ece4d5" stroke="#9b4019" stroke-width="1.5"/>
+          <text x="127" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#9b4019">0.65x</text>
+          <text x="105" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Unguarded</text>
+          <rect x="195" y="111" width="52" height="84" fill="#9b4019" stroke="#211a16"/>
+          <text x="221" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#9b4019">1.86x</text>
+          <text x="221" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">Guarded</text>
+          <rect x="305" y="114" width="38" height="81" fill="#e3b98f" stroke="#211a16"/>
+          <text x="324" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9">1.8x</text>
+          <rect x="348" y="170" width="38" height="25" fill="#ece4d5" stroke="#9b4019" stroke-width="1.5"/>
+          <text x="367" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#9b4019">0.562x</text>
+          <text x="345" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Batch 80&rarr;25</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>5 / 11</span></div>
+  </section>
+
+  <!-- 6: Dynamic Batching Flips Greedy Outputs -->
+  <section class="slide" data-title="Dynamic Batching Flips Greedy Outputs" data-notes="lab04_gpu_non_determinism_batch_invariance: Non-associative float addition flips 85/200 near-tie greedy choices (42.5%).">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Numerical Drift &middot; lab04 (Batch Invariance)</p>
+        <h2>Dynamic Batching Flips <em>Greedy Outputs</em></h2>
+        <p class="dek">Why temperature-0 greedy answers drift across identical requests under continuous batching.</p>
+      </div>
+      <span class="limit-pill">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Non-Associative Summation</h3>
+          <ul>
+            <li>Parallel reduction order shifts with active batch size, creating a <code>7.276e-11</code> float64 sum difference.</li>
+            <li>On near-tie logits, that tiny rounding shift flips <code>85</code> of <code>200</code> greedy choices (<code>42.5%</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Greedy Flips</span><strong class="copper">85 / 200</strong></div>
+          <div class="kpi"><span>Flip Rate</span><strong class="copper">42.5%</strong></div>
+          <div class="kpi"><span>Sum Diff</span><strong>7.276e-11</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Diagram showing left-to-right vs pairwise tree summation producing 85 flips out of 200 greedy choices.">
+          <text x="230" y="28" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">REDUCTION ORDER DRIFT AT TEMPERATURE = 0</text>
+          <rect x="45" y="65" width="160" height="58" rx="6" fill="#ece4d5" stroke="#211a16"/>
+          <text x="125" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">Batch Size A Order</text>
+          <text x="125" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#54493f">115 / 200 unchanged</text>
+          <rect x="255" y="65" width="160" height="58" rx="6" fill="#9b4019" stroke="#211a16"/>
+          <text x="335" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#f4ede1">Batch Size B Order</text>
+          <text x="335" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#f4ede1">85 / 200 flipped (42.5%)</text>
+          <rect x="45" y="155" width="370" height="44" rx="6" fill="#fbf8f2" stroke="#8f7d69"/>
+          <text x="230" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#211a16">7.276e-11 float64 drift reverses near-tie argmax</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>6 / 11</span></div>
+  </section>
+
+  <!-- 7: On-Chip Scratchpad Pipelines and Block Scale Search -->
+  <section class="slide" data-title="On-Chip Scratchpad Pipelines and Block Scale Search" data-notes="lab04_sram_dataflow_and_block_numerics: BF16 83.33 ms vs MXFP4 7.95 ms vs SHIP 0.88 ms; ScaleSearch cuts MSE 1.7%.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Memory Wall &middot; lab04 (Scratchpad &amp; Numerics)</p>
+        <h2>On-Chip Scratchpad Pipelines and <em>Block Scale Search</em></h2>
+        <p class="dek">Why GPUs extract only 21% of main-memory bandwidth during decode—and how SHIP plus ScaleSearch breaks the wall.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Off-Chip Stalls vs. On-Chip Flow</h3>
+          <ul>
+            <li><code>BF16</code> at <code>21%</code> bandwidth takes <code>83.33 ms</code> per item vs. <code>7.95 ms</code> (<code>MXFP4</code>) and <code>0.88 ms</code> (<code>SHIP</code> on-chip scratchpad).</li>
+            <li><code>ScaleSearch</code> cuts block MSE by <code>1.7%</code> (<code>0.036226 &rarr; 0.03562</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>BF16 Decode</span><strong>83.33 ms</strong></div>
+          <div class="kpi"><span>MXFP4 Decode</span><strong>7.95 ms</strong></div>
+          <div class="kpi"><span>SHIP Scratchpad</span><strong class="copper">0.88 ms</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Horizontal bar chart comparing BF16 83.33 ms, MXFP4 7.95 ms, and SHIP 0.88 ms decode latency.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">DECODE LATENCY PER ITEM (ms)</text>
+          <text x="35" y="64" font-family="JetBrains Mono, monospace" font-size="10">BF16 (21% HBM BW)</text>
+          <rect x="35" y="72" width="325" height="24" rx="4" fill="#ece4d5" stroke="#211a16"/>
+          <text x="368" y="89" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">83.33 ms</text>
+          <text x="35" y="124" font-family="JetBrains Mono, monospace" font-size="10">MXFP4 (HBM)</text>
+          <rect x="35" y="132" width="46" height="24" rx="4" fill="#e3b98f" stroke="#211a16"/>
+          <text x="88" y="149" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">7.95 ms</text>
+          <text x="35" y="184" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">SHIP (On-Chip Scratchpad)</text>
+          <rect x="35" y="192" width="12" height="24" rx="3" fill="#9b4019" stroke="#211a16"/>
+          <text x="54" y="209" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">0.88 ms (94.7x faster)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>7 / 11</span></div>
+  </section>
+
+  <!-- 8: Elastic Role Switching Beats Static Disaggregation -->
+  <section class="slide" data-title="Elastic Role Switching Beats Static Disaggregation" data-notes="lab05_pragmatic_inference_disaggregation: Static 4P4D sits at 51.6% util on reasoning; elastic hits 0.902 util and 1.75x reasoning RPS.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Cluster Scheduling &middot; lab05 (Disaggregation)</p>
+        <h2>Elastic Role Switching Beats <em>Static Pools</em></h2>
+        <p class="dek">Why static 4P4D pools sit at 51.6% utilization on reasoning traffic—and how elastic switching lifts throughput 1.75x.</p>
+      </div>
+      <span class="limit-pill">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Traffic Drift Recovery</h3>
+          <ul>
+            <li>Elastic role switching lifts RAG throughput <code>1.5x</code> (<code>23.09 &rarr; 34.63</code> req/s).</li>
+            <li>Lifts reasoning throughput <code>1.75x</code> (<code>6.24 &rarr; 10.92</code> req/s) while raising GPU utilization from <code>0.516</code> to <code>0.902</code>.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>RAG Lift</span><strong>1.50x</strong></div>
+          <div class="kpi"><span>Reasoning Lift</span><strong class="copper">1.75x</strong></div>
+          <div class="kpi"><span>Elastic Util</span><strong class="copper">90.2%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="2.5D pool comparison showing static 4P4D stranded GPUs vs elastic 90.2% GPU utilization.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">STATIC 4P4D VS. ELASTIC ROLE SWITCHING</text>
+          <rect x="45" y="58" width="160" height="145" rx="8" fill="#ece4d5" stroke="#211a16"/>
+          <text x="125" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">Static 4P4D</text>
+          <rect x="65" y="98" width="120" height="36" fill="#fbf8f2" stroke="#8f7d69"/>
+          <text x="125" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">51.6% Reasoning Util</text>
+          <text x="125" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10">6.24 req/s</text>
+          <text x="125" y="182" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#54493f">Prefill GPUs idle</text>
+
+          <rect x="255" y="58" width="160" height="145" rx="8" fill="#fbf8f2" stroke="#9b4019" stroke-width="1.8"/>
+          <text x="335" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">Elastic Switching</text>
+          <rect x="275" y="98" width="120" height="36" fill="#9b4019" stroke="#211a16"/>
+          <text x="335" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#f4ede1">90.2% Reasoning Util</text>
+          <text x="335" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">10.92 req/s (1.75x)</text>
+          <text x="335" y="182" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#54493f">Roles follow traffic</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>8 / 11</span></div>
+  </section>
+
+  <!-- 9: Draft-and-Verify Crosses Over at High Batch -->
+  <section class="slide" data-title="Draft-and-Verify Crosses Over at High Batch" data-notes="lab06_speculative_decoding_reality_and_diffusion: B=1 gains 2.43x serial / 3.04x parallel; B=64 slows to 0.79x / 0.85x.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Speculation Regime &middot; lab06</p>
+        <h2>Draft-and-Verify Crosses Over at <em>High Batch</em></h2>
+        <p class="dek">Why draft-and-verify flips from 2.43x faster at B=1 to 0.79x slower at compute-bound B=64.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Memory-Bound vs. Compute-Bound</h3>
+          <ul>
+            <li>At <code>B=1</code>, extra verification math hides behind memory waits (<code>2.43x</code> serial, <code>3.04x</code> parallel diffusion).</li>
+            <li>At compute-bound <code>B=64</code>, rejected guesses waste FLOPs and slow serving (<code>0.79x</code> serial, <code>0.85x</code> parallel).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>B=1 Serial</span><strong>2.43x</strong></div>
+          <div class="kpi"><span>B=1 Diffusion</span><strong class="copper">3.04x</strong></div>
+          <div class="kpi"><span>B=64 Serial</span><strong class="copper">0.79x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Line chart of draft-and-verify speedup dropping from 2.43x at B=1 to 0.79x at B=64.">
+          <text x="230" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">SPECULATIVE SPEEDUP ACROSS BATCH SIZE</text>
+          <line x1="55" y1="190" x2="410" y2="190" stroke="#8f7d69"/>
+          <line x1="55" y1="145" x2="410" y2="145" stroke="#8f7d69" stroke-dasharray="4 3"/>
+          <text x="48" y="148" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9">1.0x</text>
+          <polyline points="85,80 185,80 285,122 380,162" fill="none" stroke="#211a16" stroke-width="2.5"/>
+          <circle cx="85" cy="80" r="4.5" fill="#211a16"/><text x="85" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">2.43x</text>
+          <circle cx="185" cy="80" r="4.5" fill="#211a16"/><text x="185" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">2.43x</text>
+          <circle cx="285" cy="122" r="4.5" fill="#211a16"/><text x="285" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">1.44x</text>
+          <circle cx="380" cy="162" r="4.5" fill="#9b4019"/><text x="380" y="178" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#9b4019">0.79x</text>
+          <circle cx="85" cy="52" r="4.5" fill="#9b4019"/><text x="118" y="55" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#9b4019">3.04x (Diff)</text>
+          <text x="85" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">B=1</text>
+          <text x="185" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">B=16</text>
+          <text x="285" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">B=32</text>
+          <text x="380" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#9b4019">B=64</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>9 / 11</span></div>
+  </section>
+
+  <!-- 10: Specialist Replication and Mixed-Bit History Caches -->
+  <section class="slide" data-title="Specialist Replication and Mixed-Bit History Caches" data-notes="lab07_moe_serving_tax_and_kv_compression: CRAFT recovers 2.0x from 2.72x MoE skew tax; Kitty cuts cache MSE 88.4% at 2.3 bits.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Routing Skew &amp; Cache &middot; lab07</p>
+        <h2>Specialist Replication and <em>Mixed-Bit History</em></h2>
+        <p class="dek">Why sparse routed models pay a 2.72x serving tax—and how CRAFT replication plus Kitty mixed-bit caches recover speed and precision.</p>
+      </div>
+      <span class="limit-pill">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>CRAFT &amp; Kitty Co-Design</h3>
+          <ul>
+            <li><code>CRAFT</code> top-2 specialist replication recovers <code>2.0x</code> speedup against the <code>2.72x</code> routing skew tax.</li>
+            <li><code>Kitty</code> channel-sensitive saved history (<code>2.3</code> avg bits/elem) cuts MSE by <code>88.4%</code> (<code>0.22325 &rarr; 0.02589</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>MoE Skew Tax</span><strong>2.72x</strong></div>
+          <div class="kpi"><span>CRAFT Recovery</span><strong class="copper">2.0x</strong></div>
+          <div class="kpi"><span>Kitty MSE Drop</span><strong class="copper">-88.4%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Comparison of uniform 2-bit cache MSE 0.22325 vs Kitty 2.3-bit mixed cache MSE 0.02589.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">SAVED HISTORY CACHE ERROR (MSE)</text>
+          <text x="45" y="74" font-family="JetBrains Mono, monospace" font-size="10">Uniform 2-bit Cache</text>
+          <rect x="45" y="84" width="310" height="28" rx="4" fill="#ece4d5" stroke="#211a16"/>
+          <text x="362" y="103" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">0.22325</text>
+          <text x="45" y="148" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">Kitty Mixed-Bit (2.3 bits/elem)</text>
+          <rect x="45" y="158" width="36" height="28" rx="4" fill="#9b4019" stroke="#211a16"/>
+          <text x="88" y="177" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">0.02589 (-88.4% MSE)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>10 / 11</span></div>
+  </section>
+
+  <!-- 11: Goodput Accounting and Fault-Tolerant Serving -->
+  <section class="slide" data-title="Goodput Accounting and Fault-Tolerant Serving" data-notes="lab08_fleet_profiling_goodput_and_resilient_serving: eBPF profiling + RaidServe lifts ML goodput from 51.5% to 71.8% (1.39x).">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Fleet Accounting &middot; lab08</p>
+        <h2>Goodput Accounting and <em>Fault-Tolerant Serving</em></h2>
+        <p class="dek">Why 82.0% raw GPU utilization masks 51.5% ML goodput—and how eBPF profiling plus RaidServe lifts it to 71.8%.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">feedback_or_delay</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Turning Raw Cycles Into Progress</h3>
+          <ul>
+            <li>Zero-overhead eBPF/stack profiling exposes hidden stalls between host queues and collectives.</li>
+            <li><code>RaidServe</code> fault tolerance keeps serving alive through node drops, lifting goodput from <code>51.5%</code> to <code>71.8%</code> (<code>1.39x</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Raw Util</span><strong>82.0%</strong></div>
+          <div class="kpi"><span>Baseline Goodput</span><strong>51.5%</strong></div>
+          <div class="kpi"><span>RaidServe Goodput</span><strong class="copper">71.8% (1.39x)</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Fleet goodput chart rising from 51.5% baseline to 71.8% with eBPF profiling and RaidServe.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">FLEET ML GOODPUT RECOVERY (%)</text>
+          <line x1="55" y1="195" x2="415" y2="195" stroke="#8f7d69"/>
+          <rect x="80" y="65" width="75" height="130" fill="#ece4d5" stroke="#211a16"/>
+          <text x="117" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">82.0%</text>
+          <text x="117" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Raw Util</text>
+          <rect x="192" y="114" width="75" height="81" fill="#e3b98f" stroke="#211a16"/>
+          <text x="229" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">51.5%</text>
+          <text x="229" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Baseline</text>
+          <rect x="304" y="81" width="75" height="114" fill="#9b4019" stroke="#211a16"/>
+          <text x="341" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">71.8%</text>
+          <text x="341" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">RaidServe</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>11 / 11</span></div>
+  </section>
+</main>
+
+<div class="overview-overlay" id="overview-overlay"><div class="overview-grid" id="overview-grid"></div></div>
+<aside class="notes-drawer" id="notes-drawer"><header><span id="notes-title">Speaker Notes</span><button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button></header><p id="notes-body"></p></aside>
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length; let current = 0;
+  const counterEl = document.getElementById('slide-counter'), fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay'), overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer'), notesTitle = document.getElementById('notes-title'), notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid'), btnNotes = document.getElementById('btn-notes');
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button'); card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Card ${idx + 1}`;
+      const title = s.dataset.title || `Card ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>${String(idx + 1).padStart(2, '0')} &middot; ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '...' : ''}</p>`;
+      card.addEventListener('click', () => { goTo(idx); toggleGrid(false); });
+      overviewGrid.appendChild(card);
+    });
+  }
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+  function toggleGrid(force) { const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open'); overviewOverlay.classList.toggle('open', open); btnGrid.classList.toggle('active', open); if (open) buildOverview(); }
+  function toggleNotes(force) { const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open'); notesDrawer.classList.toggle('open', open); btnNotes.classList.toggle('active', open); }
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(total - 1);
+    else if (e.key === 'g' || e.key === 'G') toggleGrid();
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'Escape') { toggleGrid(false); toggleNotes(false); }
+  });
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) { const i = parseInt(m[1], 10) - 1; if (!Number.isNaN(i)) goTo(i); } else goTo(0);
+})();
+</script>
+</body>
+</html>
