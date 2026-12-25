@@ -6,7 +6,7 @@
 - **Primary Local Source:** `raw-material/frontier-sources/gpu-non-determinism-and-batch-invariance.md` (`SHA-256: 8d5bf46ce0ab11a634f44cf41556475c8325e3747ff463df3aed45a08fdcadcb`, `inspection_scope: selected_sections_read`)
 - **External Primary References Cited in Source:**
   - Catching Misreporting About ML Hardware (Dec 2025): https://nacicankaya.substack.com/p/catching-misreporting-about-ml-hardware
-  - Deterministic Decoding in Sequence Models (Feb 2026): https://medium.com/@gwrx2005/deterministic-decoding-in-transformer-models-challenges-and-solutions-3ede45b3d039
+  - Deterministic Decoding in Sequence Models (Feb 2026): https://medium.com/@gwrx2005/deterministic-decoding-in-attention model-models-challenges-and-solutions-3ede45b3d039
 
 ## Why Do Temperature-Zero Greedy Outputs Still Drift Across Identical Requests?
 
@@ -24,7 +24,7 @@ Even at temperature 0 (greedy decoding), LLM serving outputs vary across identic
 ## 3. Throughput vs. Batch-Invariance Tradeoff
 
 - Enforcing **batch-invariant GPU routines** (as pursued by Thinking Machines and `vLLM` batch-invariant modes on H100+) requires **fixed reduction topologies** and **deterministic routed-specialist sorting**.
-- This trades away peak dynamic packing throughput in exchange for **reproducible auditing**, **RLVR training-inference alignment**, and **governance verification**.
+- This trades away peak dynamic packing throughput in exchange for **reproducible auditing**, **verified-reward RL training-inference alignment**, and **governance verification**.
 
 ## 4. Fundamental Limit and Evidence Boundaries
 

@@ -16,14 +16,14 @@
 ## Offloading Softmax Speeds Up Blackwell Matrix Units (`lab01` × 2)
 
 - **Why question:** Why do faster Blackwell matrix units sit idle waiting for softmax?
-- **Verified result:** Offloading `exp2` to idle FMA units cuts tile cycles from `185.0` to `101.75` (`1.818x`, max rel error `8.9e-05`), reaching `1,605 TFLOPs/s`; `MXFP4` 70B (`35 GB`) + 128K KV (`50 GB`) leaves `107.0 GB` headroom on `B200`.
+- **Verified result:** Offloading `exp2` to idle FMA units cuts tile cycles from `185.0` to `101.75` (`1.818x`, max rel error `8.9e-05`), reaching `1,605 TFLOPs/s`; `MXFP4` 70B (`35 GB`) + 128K saved history (`50 GB`) leaves `107.0 GB` headroom on `B200`.
 
 ---
 
 ## Overlap Mode Must Match the Collective (`lab02_thunderkittens_hipkittens_parallelkittens`)
 
 - **Why question:** Why does sharing SMs speed up `Reduce-Scatter` yet wreck `All-Reduce`?
-- **Verified result:** On `8×H100`, Intra-SM wins `Reduce-Scatter` (`1.458x`, `743.7` vs. `510.1 TFLOP/s`), but crashes `All-Reduce` by `61.8%` (`172.3` vs. `450.9`), where Inter-SM wins (`1.384x`, `623.9 TFLOP/s`).
+- **Verified result:** On `8×H100`, Intra-SM wins `Reduce-Scatter` (`1.458x`, `743.7` vs. `510.1 trillion ops/s`), but crashes `All-Reduce` by `61.8%` (`172.3` vs. `450.9`), where Inter-SM wins (`1.384x`, `623.9 trillion ops/s`).
 
 ---
 
@@ -48,10 +48,10 @@
 
 ---
 
-## SRAM Pipelines and Block Scale Search (`lab04_sram_dataflow_and_block_numerics`)
+## on-chip scratchpad Pipelines and Block Scale Search (`lab04_sram_dataflow_and_block_numerics`)
 
-- **Why question:** Why do GPUs extract only `21%` of HBM bandwidth during decode?
-- **Verified result:** `BF16` at `21%` bandwidth takes `83.33 ms` per item vs. `7.95 ms` (`MXFP4`) and `0.88 ms` (`SHIP` SRAM). `ScaleSearch` cuts block MSE by `1.7%` (`0.036226 -> 0.03562`).
+- **Why question:** Why do GPUs extract only `21%` of main-memory bandwidth during decode?
+- **Verified result:** `BF16` at `21%` bandwidth takes `83.33 ms` per item vs. `7.95 ms` (`MXFP4`) and `0.88 ms` (`SHIP` on-chip scratchpad). `ScaleSearch` cuts block MSE by `1.7%` (`0.036226 -> 0.03562`).
 
 ---
 
@@ -69,10 +69,10 @@
 
 ---
 
-## Specialist Replication and Mixed-Bit KV Caches (`lab07_moe_serving_tax_and_kv_compression`)
+## Specialist Replication and Mixed-Bit History Caches (`lab07_moe_serving_tax_and_kv_compression`)
 
 - **Why question:** Why do sparse routed models pay a `2.72x` serving tax?
-- **Verified result:** `CRAFT` top-2 specialist replication recovers `2.0x` speedup; `Kitty` channel-sensitive KV (`2.3` avg bits/elem) cuts MSE by `88.4%` (`0.22325 -> 0.02589`).
+- **Verified result:** `CRAFT` top-2 specialist replication recovers `2.0x` speedup; `Kitty` channel-sensitive saved history (`2.3` avg bits/elem) cuts MSE by `88.4%` (`0.22325 -> 0.02589`).
 
 ---
 

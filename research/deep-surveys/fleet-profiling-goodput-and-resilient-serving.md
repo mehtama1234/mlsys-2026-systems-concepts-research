@@ -13,20 +13,20 @@
 
 ## Why Can a GPU Fleet Report 82% Utilization While Only 51.5% Produces Useful ML Progress?
 
-Cluster dashboards routinely report 80%+ hardware duty cycle while actual completed ML work lags far behind. Why does high utilization hide wasted capacity? Because traditional counters count straggler waiting, recompilations, checkpoint rollbacks, and post-fault KV recomputation as "busy" time, while heavyweight profilers distort sub-millisecond serving latency when turned on in production.
+Cluster dashboards routinely report 80%+ hardware duty cycle while actual completed ML work lags far behind. Why does high utilization hide wasted capacity? Because traditional counters count straggler waiting, recompilations, checkpoint rollbacks, and post-fault saved history recomputation as "busy" time, while heavyweight profilers distort sub-millisecond serving latency when turned on in production.
 
 ## 1. The First-Principles Bottleneck: Measurement Blind Spots, Utilization Illusions, and Silent Drift
 
 Operating thousands of accelerators for training and LLM serving fails when teams lack accurate, low-overhead **information** about what the hardware is actually doing:
-1. **The Utilization Illusion:** Traditional HPC utilization metrics (duty cycle, SM occupancy) can read `82.0%` while actual **useful ML goodput** collapses to `51.5%` (`lab08_fleet_profiling_goodput_and_resilient_serving`) due to stragglers, recompilations, checkpoint rollbacks, idle host input pipelines, or redundant KV recomputation after a fault.
+1. **The Utilization Illusion:** Traditional HPC utilization metrics (duty cycle, SM occupancy) can read `82.0%` while actual **useful ML goodput** collapses to `51.5%` (`lab08_fleet_profiling_goodput_and_resilient_serving`) due to stragglers, recompilations, checkpoint rollbacks, idle host input pipelines, or redundant saved history recomputation after a fault.
 2. **Profiling Observer Effect:** Heavyweight trace profilers perturb the very sub-millisecond LLM serving latencies they try to measure, so teams turn them off in production and fly blind.
-3. **Silent GPU Non-Determinism and Fault Fragility:** IEEE-754 floating-point non-associativity (`0.765625` drift between left-to-right and tree sums in `lab08`) combined with dynamic batching makes greedy decoding drift across requests, undermining RLVR training-inference alignment and verifiable AI auditing. Meanwhile, tight parallel-slice coupling means a single GPU failure halts the whole replica and forces costly KV-cache recomputation.
+3. **Silent GPU Non-Determinism and Fault Fragility:** IEEE-754 floating-point non-associativity (`0.765625` drift between left-to-right and tree sums in `lab08`) combined with dynamic batching makes greedy decoding drift across requests, undermining verified-reward RL training-inference alignment and verifiable AI auditing. Meanwhile, tight parallel-slice coupling means a single GPU failure halts the whole replica and forces costly saved history-cache recomputation.
 
 ## 2. Primary MLSys 2026 Mechanisms
 
 ### 2.1 ProfInfer and XProf: Cross-Stack Observability
 - **`ProfInfer`** (Zou, Roy, Chen et al.): Uses **eBPF** to attach fine-grained, low-overhead probes across host runtime and GPU inference boundaries without modifying application logic or distorting serving tail latency.
-- **`XProf`** (Hundt, Kumar, Baiocchi Paredes et al., Google): Open, scalable, extensible profiler for the OpenXLA ecosystem providing a unified host (CPU) + device (TPU/GPU) view and automated optimization recommendations across thousands of accelerators.
+- **`XProf`** (Hundt, Kumar, Baiocchi Paredes et al., Google): Open, large-fleet, extensible profiler for the OpenXLA ecosystem providing a unified host (CPU) + device (TPU/GPU) view and automated optimization recommendations across thousands of accelerators.
 
 ### 2.2 ML Productivity Goodput
 Wongpanich, Oguntebi, Kumar, Janapa Reddi et al. (Google) analyze production TPU fleets at warehouse scale:
@@ -39,10 +39,10 @@ Badash, Boneh, Komargodski, Srivastava present **Hawkeye**:
 
 ### 2.4 RaidServe: Fault-Tolerant Parallel Serving
 Xu, Xie, Gandhi, Kozyrakis break parallel-replica fragility:
-- Sustains serving under irregular GPU availability and single-GPU failures without halting execution, triggering full KV-cache recomputation, or leaving long-term compute and memory imbalance. In `lab08`, fleet profiling plus `RaidServe` lifts ML goodput from `51.5%` to `71.8%` (`1.39x`).
+- Sustains serving under irregular GPU availability and single-GPU failures without halting execution, triggering full saved history-cache recomputation, or leaving long-term compute and memory imbalance. In `lab08`, fleet profiling plus `RaidServe` lifts ML goodput from `51.5%` to `71.8%` (`1.39x`).
 
 ## 3. 3-Lens Synthesis and Operational Boundaries
 
 - **Academia:** Proves GPU matrix-unit accumulation order can be reverse-engineered and reproduced bit-exact on CPUs (`Hawkeye`), and designs fault-tolerant parallel serving (`RaidServe`) and eBPF serving profilers (`ProfInfer`).
 - **Industrial Labs:** Google (`XProf`, `ML Fleet Efficiency`) shifts warehouse-scale operations from raw utilization to full-stack **ML Productivity Goodput**; Thinking Machines and `vLLM` pursue batch-invariant routines on H100+.
-- **Industry Production Reality:** Full-stack goodput accounting and eBPF tracing pay for themselves immediately at fleet scale, whereas bit-exact batch-invariant execution carries a dynamic-packing throughput penalty—so operators should enable strict batch invariance selectively for RLVR rollouts, regulated auditing, and reproducibility regressions.
+- **Industry Production Reality:** Full-stack goodput accounting and eBPF tracing pay for themselves immediately at fleet scale, whereas bit-exact batch-invariant execution carries a dynamic-packing throughput penalty—so operators should enable strict batch invariance selectively for verified-reward RL rollouts, regulated auditing, and reproducibility regressions.

@@ -30,12 +30,12 @@ Zhang, Zhu, Wei, Olukotun et al. build **AccelOpt**, an autonomous LLM agentic s
 ### 2.2 TritorX: Functional Correctness at Scale for ML ASICs
 Hammond, Markosyan, Saroufim, Mathews et al. (Meta) present **TritorX**, flipping the usual priority from chasing headline speedups to guaranteeing **functional correctness at scale** for emerging ASICs:
 - Integrates LLMs with a custom static linter, JIT compiler, and **PyTorch OpInfo** test harness to generate Triton PyTorch ATen operators.
-- Runs identically against real **Meta Training and Inference Accelerator (MTIA)** silicon and pre-silicon hardware simulators for next-generation chips, compressing ASIC bring-up timelines.
+- Runs identically against real **Meta Training and Inference Accelerator (MTIA)** silicon and pre-silicon hardware simulators for upcoming chips, compressing ASIC bring-up timelines.
 
 ### 2.3 FlashInfer-Bench: Closing the Virtuous Cycle
 Xing, Zhai, Ye, Ceze, Chen et al. directly attack the benchmark-production proxy gap with **FlashInfer-Bench**:
 - Defines **FlashInfer Trace**, a unified schema capturing real serving-system routine definitions, production workload distributions, candidate implementations, and strict verification and benchmarking protocols.
-- Connects autonomous routine generation directly to real LLM serving integration so that an agent only receives credit when its code passes exact production interfaces, dynamic shapes, and end-to-end serving checks.
+- Connects autonomous routine generation directly to real LLM serving integration so that an agent only receives credit when its code passes exact production interfaces, dynamic shapes, and start-to-finish serving checks.
 
 ## 3. 3-Lens Synthesis and Operational Boundaries
 

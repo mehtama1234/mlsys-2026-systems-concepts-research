@@ -21,7 +21,7 @@ Step-by-step LLM generation has a strict sequential feedback dependency: step $t
 However, MLSys 2026 exposes **three hard limits** that govern whether speculation actually accelerates serving or becomes an illusion:
 1. **Batch-Size Compute Crossover:** At batch size 1, verifying $k+1$ items costs almost the same wall-clock time as 1 item because the GPU is memory-bandwidth bound on loading weights. At high production batch sizes (continuous batching, $B \ge 32\text{–}128$), the target model is **compute-bound**, so verifying $k+1$ items linearly increases latency and wasted FLOPs on rejected guesses can make speculation *slower* than plain decoding (`0.79x` serial / `0.85x` parallel at `B=64` in `lab06`).
 2. **Sequential Drafting Bottleneck:** Standard draft models still generate their $k$ draft items sequentially, limiting draft parallelism.
-3. **Draft-Target Alignment and Reasoning KV Pressure:** Misaligned drafters cause frequent early rejections, while long chain-of-thought reasoning models suffer severe KV-cache memory-bandwidth pressure even during verification.
+3. **Draft-Target Alignment and Reasoning saved history Pressure:** Misaligned drafters cause frequent early rejections, while long chain-of-thought reasoning models suffer severe saved history-cache memory-bandwidth pressure even during verification.
 
 ## 2. Primary MLSys 2026 Mechanisms
 
@@ -35,8 +35,8 @@ Liu, Yu, Park, Stoica, Cheung present the first systematic evaluation inside pro
 - **`TiDAR`** (Liu, Dong, Ye, Zhang, Molchanov): *"Think in Diffusion, Talk in Step-by-Step Verification"*—unifies parallel diffusion drafting and causal verification within a single architecture to raise GPU utilization while preserving exact generation quality.
 
 ### 2.3 Sparse Self-Speculation for Reasoning Models
-Zhao, Tang, Zhu, Han, Stoica et al. target long chain-of-thought (CoT) reasoning models where linear KV-cache growth makes every decode step memory-bandwidth bound:
-- Eliminates external draft models by **self-speculating with sparse KV attention** (reading only a small fraction of the KV cache to draft quickly) and verifying losslessly against full KV attention in parallel.
+Zhao, Tang, Zhu, Han, Stoica et al. target long chain-of-thought (CoT) reasoning models where linear saved history-cache growth makes every decode step memory-bandwidth bound:
+- Eliminates external draft models by **self-speculating with sparse saved history attention** (reading only a small fraction of the history cache to draft quickly) and verifying losslessly against full saved history attention in parallel.
 
 ## 3. 3-Lens Synthesis and Operational Boundaries
 

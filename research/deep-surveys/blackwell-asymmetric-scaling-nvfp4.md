@@ -1,4 +1,4 @@
-# Offloading Softmax to Idle FMA Units and Microscaled FP4 Unlock Blackwell Peak Throughput
+# Offloading Softmax to Idle FMA Units and Microscaled FP4 Open Up Blackwell Peak Throughput
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
@@ -30,7 +30,7 @@ On `B200`, matrix-multiply throughput outpaces non-matmul functional units—spe
 - **`FA-4` on `B200`:** Reaches up to **1,605 TFLOPs/s** (**71% hardware utilization**), running **1.3x faster than cuDNN 9.13** and **2.7x faster than Triton-based** implementations.
 - **70B Dense Model in `MXFP4` on a Single 192 GB HBM3e `B200`:**
   - Compressed weights occupy ~**35 GB**.
-  - Combined with ~**50 GB** KV cache (128K context, 32 concurrent streams), total footprint leaves **`107.0 GB` (>100 GB) headroom** on a single 192 GB `B200`.
+  - Combined with ~**50 GB** history cache (128K context, 32 concurrent streams), total footprint leaves **`107.0 GB` (>100 GB) headroom** on a single 192 GB `B200`.
   - Sustains ~**2x H100 SXM5 FP8 throughput** at matched quality on calibration-friendly workloads, though domain-adapted models can suffer perplexity degradation requiring FP8 fallback.
 
 ## 4. Fundamental Limit and Evidence Boundaries

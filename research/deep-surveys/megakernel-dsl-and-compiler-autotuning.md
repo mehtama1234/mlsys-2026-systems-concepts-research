@@ -10,12 +10,12 @@
 
 ## Why Do Separate GPU Launches Waste Most of Small-Batch Decode Time?
 
-Traditional ML compilers lower a model graph into a chain of discrete GPU launches (`RMSNorm -> QKV projection -> RoPE -> Attention -> O-proj -> MLP`). At batch size 1, discrete launches take `89.35 us` while a persistent megaprogram takes `13.97 us` (`6.39x` speedup in `lab02_megakernel_dsl_and_compiler_autotuning`). Why do separate launches lose `6.39x`? Because every operator boundary forces a CPU launch submission and a grid-wide barrier that drains all streaming multiprocessors and flushes intermediate values back to HBM.
+Traditional ML compilers lower a model graph into a chain of discrete GPU launches (`RMSNorm -> QKV projection -> RoPE -> Attention -> O-proj -> MLP`). At batch size 1, discrete launches take `89.35 us` while a persistent megaprogram takes `13.97 us` (`6.39x` speedup in `lab02_megakernel_dsl_and_compiler_autotuning`). Why do separate launches lose `6.39x`? Because every operator boundary forces a CPU launch submission and a grid-wide barrier that drains all streaming multiprocessors and flushes intermediate values back to main chip memory.
 
 ## 1. The First-Principles Bottleneck: Launch Barriers, Addressing Complexity, and Static Cost Models
 
 Between every discrete GPU launch, the accelerator hits three walls:
-1. **Host Dispatch and Grid-Wide Barrier Waiting:** Each launch requires CPU-side command submission and a full grid-level synchronization barrier before the next operator reads its inputs. Even with CUDA Graphs, a barrier forces all Streaming Multiprocessors (SMs) to drain and flush intermediate activations back to HBM/L2.
+1. **Host Dispatch and Grid-Wide Barrier Waiting:** Each launch requires CPU-side command submission and a full grid-level synchronization barrier before the next operator reads its inputs. Even with CUDA Graphs, a barrier forces all Streaming Multiprocessors (SMs) to drain and flush intermediate activations back to main chip memory/L2.
 2. **Hardware Addressing Burden:** Modern matrix units require intricate thread-to-data swizzling and shared-memory bank-conflict-free layouts. Hand-coding these index expressions is error-prone and non-portable across GPU vendors.
 3. **Static Compiler Cost-Model Blindness:** Fleet-scale compilers (`XLA`, `Inductor`) rely on analytical cost models and static rules of thumb that cannot capture every interaction among fusion, tiling, register pressure, and memory layout across diverse production workloads.
 
@@ -41,4 +41,4 @@ Cano, Wang, Burrows, Phothilimthana et al. (Google) deploy fleet-scale compiler 
 
 - **Academia:** Formalizes fine-grained tile-level event graphs (`Event-Array`) and symbolic layout synthesis (`Wave`) so persistent megaprograms can be compiled rather than hand-crafted in thousands of lines of CUDA.
 - **Industrial Labs:** Google (`CATWILD`) and AMD/NVIDIA compiler teams combine symbolic IRs with empirical fleet autotuning to reclaim wasted accelerator cycles across diverse model families.
-- **Industry Production Reality:** Megaprograms shine in low-latency, small-batch decode where launch overhead and HBM round-trips dominate; at very large prefill batch sizes where individual matrix multiplies already saturate all SMs for milliseconds, megaprogram register pressure and compilation time can reduce occupancy or hurt cold-start latency. Similarly, autotuning (`CATWILD`) only pays off when a workload runs long enough to amortize search time.
+- **Industry Production Reality:** Megaprograms shine in low-latency, small-batch decode where launch overhead and main chip memory round-trips dominate; at very large prefill batch sizes where individual matrix multiplies already saturate all SMs for milliseconds, megaprogram register pressure and compilation time can reduce occupancy or hurt cold-start latency. Similarly, autotuning (`CATWILD`) only pays off when a workload runs long enough to amortize search time.

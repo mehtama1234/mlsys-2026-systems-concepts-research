@@ -36,8 +36,8 @@ Hu et al. challenge the belief that peak AMD CDNA3/CDNA4 speed requires raw hand
 ### 2.3 ParallelKittens: Systematic Multi-GPU Overlap
 Sul, Arora, Spector, and Ré introduce **8 minimal multi-GPU primitives** and a unified template for compute-communication overlap, proving an essential negative result: **neither Intra-SM overlap nor Inter-SM overlap wins universally**.
 - Measured on **8×H100 GPUs** for BF16 GEMM (`N×N×N/8`, `N=32,768`):
-  - **GEMM + Reduce-Scatter (RS):** No Overlap = `510.1 TFLOP/s`, Intra-SM = **`743.7 TFLOP/s`**, Inter-SM = `618.1 TFLOP/s` (Intra-SM wins by avoiding SM reservation tax).
-  - **GEMM + All-Reduce (AR):** No Overlap = `450.9 TFLOP/s`, Intra-SM = **`172.3 TFLOP/s`** (`61.8%` contention regression in `lab01`), Inter-SM = **`623.9 TFLOP/s`** (dedicated communication SMs win decisively).
+  - **GEMM + Reduce-Scatter (RS):** No Overlap = `510.1 trillion ops/s`, Intra-SM = **`743.7 trillion ops/s`**, Inter-SM = `618.1 trillion ops/s` (Intra-SM wins by avoiding SM reservation tax).
+  - **GEMM + All-Reduce (AR):** No Overlap = `450.9 trillion ops/s`, Intra-SM = **`172.3 trillion ops/s`** (`61.8%` contention regression in `lab01`), Inter-SM = **`623.9 trillion ops/s`** (dedicated communication SMs win decisively).
 
 ## 3. 3-Lens Synthesis and Operational Boundaries
 
